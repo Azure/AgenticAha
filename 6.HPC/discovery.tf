@@ -289,7 +289,7 @@ resource azurerm_private_endpoint discovery_workspace {
   for_each = {
     for workspace in local.discoveryWorkspaces : workspace.name => workspace
   }
-  name                = lower(each.value.name)
+  name                = each.value.name
   resource_group_name = each.value.resourceGroupName
   location            = each.value.location
   subnet_id           = data.azurerm_subnet.ai_discovery.id

@@ -312,15 +312,6 @@ resource azurerm_resource_group cyclecloud {
   }
 }
 
-resource azurerm_resource_group aks {
-  count    = var.aksAutomatic.enable ? 1 : 0
-  name     = "${var.resourceGroupName}.AKS"
-  location = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].location
-  tags = {
-    Module = basename(path.cwd)
-  }
-}
-
 resource azurerm_resource_group ai_discovery {
   count    = var.discovery.enable ? 1 : 0
   name     = "${var.resourceGroupName}.AI.Discovery"

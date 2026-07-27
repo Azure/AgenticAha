@@ -301,15 +301,6 @@ updateManager = {
   }
 }
 
-#############################################################################
-# AKS Automatic (https://learn.microsoft.com/azure/aks/intro-aks-automatic) #
-#############################################################################
-
-aksAutomatic = {
-  enable = false
-  name   = "aihpc"
-}
-
 #########################
 # Dependency References #
 #########################
