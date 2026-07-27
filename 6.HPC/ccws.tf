@@ -126,8 +126,11 @@ variable ccWorkspace {
     })
     netAppFiles = object({
       address      = string
-      exportPath   = string
       mountOptions = string
+      exportPath = object({
+        scheduler = string
+        shared    = string
+      })
     })
     initMachine = object({
       size = string
@@ -179,8 +182,11 @@ locals {
     adminPassword = {
       value = data.azurerm_key_vault_secret.admin_password.value
     }
-    adminSshPublicKey = {
-      value = data.azurerm_key_vault_secret.ssh_key_public.value
+    key = {
+      value = {
+        type  = "entered"
+        value = data.azurerm_key_vault_secret.ssh_key_public.value
+      }
     }
     clusterName = {
       value = var.ccWorkspace.cycleCloud.cluster.name
@@ -191,11 +197,19 @@ locals {
     ccVMSize = {
       value = var.ccWorkspace.cycleCloud.machine.size
     }
+    schedFilesystem = {
+      value = {
+        type         = "nfs-existing"
+        ipAddress    = var.ccWorkspace.netAppFiles.address
+        exportPath   = var.ccWorkspace.netAppFiles.exportPath.scheduler
+        mountOptions = var.ccWorkspace.netAppFiles.mountOptions
+      }
+    }
     sharedFilesystem = {
       value = {
         type         = "nfs-existing"
         ipAddress    = var.ccWorkspace.netAppFiles.address
-        exportPath   = var.ccWorkspace.netAppFiles.exportPath
+        exportPath   = var.ccWorkspace.netAppFiles.exportPath.shared
         mountOptions = var.ccWorkspace.netAppFiles.mountOptions
       }
     }
@@ -216,7 +230,7 @@ locals {
     storagePrivateDnsZone = {
       value = {
         type     = "existing"
-        id       = data.azurerm_private_dns_zone.main.id
+        id       = data.azurerm_private_dns_zone.storage_blob.id
         vnetLink = false
       }
     }
@@ -294,9 +308,11 @@ locals {
     }
     monitoring = {
       value = {
-        type              = var.monitor.enable ? "enabled" : "disabled"
-        dcrId             = data.azurerm_monitor_workspace.main.default_data_collection_rule_id
-        ingestionEndpoint = "${data.azurerm_monitor_data_collection_endpoint.main.metrics_ingestion_endpoint}/dataCollectionRules/${data.azurerm_monitor_data_collection_rule.main.immutable_id}/streams/Microsoft-PrometheusMetrics/api/v1/write?api-version=2023-04-24"
+        type               = var.monitor.enable ? "enabled" : "disabled"
+        grafanaId          = data.azurerm_dashboard_grafana.main.id
+        monitorWorkspaceId = data.azurerm_monitor_workspace.main.id
+        dcrId              = data.azurerm_monitor_workspace.main.default_data_collection_rule_id
+        ingestionEndpoint  = "${data.azurerm_monitor_data_collection_endpoint.main.metrics_ingestion_endpoint}/dataCollectionRules/${data.azurerm_monitor_data_collection_rule.main.immutable_id}/streams/Microsoft-PrometheusMetrics/api/v1/write?api-version=2023-04-24"
       }
     }
     tags = {

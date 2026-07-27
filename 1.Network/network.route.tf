@@ -17,14 +17,14 @@ locals {
       for subnet in routeTable.virtualNetwork.subnets : merge(subnet, {
         key            = "${routeTable.virtualNetwork.key}-${subnet.name}"
         virtualNetwork = routeTable.virtualNetwork
-      }) if !contains(["GatewaySubnet","AzureBastionSubnet","AzureFirewallSubnet","AzureFirewallManagementSubnet"], subnet.name)
+      }) if !contains(["GatewaySubnet","AzureBastionSubnet","AzureFirewallSubnet","AzureFirewallManagementSubnet"], subnet.name) && !startswith(subnet.name, "AKS")
     ]
   ])
 }
 
 resource azurerm_route_table main {
   for_each = {
-    for routeTable in local.userDefinedRouteTables : routeTable.key => routeTable if !var.virtualWAN.enable
+    for routeTable in local.userDefinedRouteTables : routeTable.key => routeTable if var.firewall.enable && !var.firewall.virtualWAN.enable
   }
   name                = each.value.key
   location            = each.value.virtualNetwork.resourceGroup.location
@@ -41,13 +41,15 @@ resource azurerm_route_table main {
     }
   }
   depends_on = [
-    azurerm_resource_group.network_regions
+    azurerm_resource_group.network_regions,
+    azurerm_virtual_network_peering.hub_to_spoke,
+    azurerm_virtual_network_peering.spoke_to_hub
   ]
 }
 
 resource azurerm_subnet_route_table_association main {
   for_each = {
-    for subnet in local.userDefinedRouteTableSubnets : subnet.key => subnet if !var.virtualWAN.enable
+    for subnet in local.userDefinedRouteTableSubnets : subnet.key => subnet if var.firewall.enable && !var.firewall.virtualWAN.enable
   }
   subnet_id      = "${each.value.virtualNetwork.id}/subnets/${each.value.name}"
   route_table_id = "${each.value.virtualNetwork.resourceGroup.id}/providers/Microsoft.Network/routeTables/${each.value.virtualNetwork.key}"

@@ -7,7 +7,7 @@
 
 resource azurerm_network_watcher main {
   for_each            = toset(distinct([for virtualNetwork in local.virtualNetworks : virtualNetwork.location]))
-  name                = "NetworkWatcher-${each.value}"
+  name                = "NetworkWatcher"
   location            = each.value
-  resource_group_name = azurerm_resource_group.network.name
+  resource_group_name = "HPC.Network.${each.value}"
 }

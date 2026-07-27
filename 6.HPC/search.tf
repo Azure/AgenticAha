@@ -69,7 +69,7 @@ resource azurerm_private_endpoint search {
   name                = lower(azurerm_search_service.main[0].name)
   resource_group_name = azurerm_search_service.main[0].resource_group_name
   location            = azurerm_search_service.main[0].location
-  subnet_id           = data.azurerm_subnet.ai_core.id
+  subnet_id           = data.azurerm_subnet.ai_search.id
   private_service_connection {
     name                           = azurerm_search_service.main[0].name
     private_connection_resource_id = azurerm_search_service.main[0].id

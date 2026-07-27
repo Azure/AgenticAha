@@ -6,15 +6,15 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.65.0"
+      version = "~>4.79.0"
     }
     http = {
       source  = "hashicorp/http"
-      version = "~>3.5.0"
+      version = "~>3.6.0"
     }
     fabric = {
       source  = "microsoft/fabric"
-      version = "~>1.8.0"
+      version = "~>1.11.0"
     }
   }
   backend azurerm {

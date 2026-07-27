@@ -8,6 +8,7 @@
 variable storageAccounts {
   type = list(object({
     enable               = bool
+    region               = string
     name                 = string
     type                 = string
     tier                 = string
@@ -26,6 +27,13 @@ variable storageAccounts {
       sizeGB         = number
       accessTier     = string
       accessProtocol = string
+    }))
+    corsRules = list(object({
+      allowedHeaders = list(string)
+      allowedMethods = list(string)
+      allowedOrigins = list(string)
+      exposedHeaders = list(string)
+      maxAgeSeconds  = number
     }))
     extendedZone = object({
       enable = bool
@@ -116,7 +124,7 @@ resource azurerm_storage_account main {
   }
   name                            = each.value.name
   resource_group_name             = each.value.resourceGroup.name
-  location                        = each.value.resourceGroup.location
+  location                        = each.value.region != "" ? each.value.region : each.value.resourceGroup.location
   edge_zone                       = each.value.extendedZone.name
   account_kind                    = each.value.type
   account_tier                    = each.value.tier
@@ -133,6 +141,18 @@ resource azurerm_storage_account main {
     identity_ids = [
       data.azurerm_user_assigned_identity.main.id
     ]
+  }
+  blob_properties {
+    dynamic cors_rule {
+      for_each = each.value.corsRules
+      content {
+        allowed_headers    = cors_rule.value["allowedHeaders"]
+        allowed_methods    = cors_rule.value["allowedMethods"]
+        allowed_origins    = cors_rule.value["allowedOrigins"]
+        exposed_headers    = cors_rule.value["exposedHeaders"]
+        max_age_in_seconds = cors_rule.value["maxAgeSeconds"]
+      }
+    }
   }
   depends_on = [
     azurerm_resource_group.storage

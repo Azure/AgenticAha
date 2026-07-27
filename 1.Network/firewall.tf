@@ -28,23 +28,44 @@ resource azurerm_firewall_policy main {
       data.azurerm_user_assigned_identity.main.id
     ]
   }
+  dns {
+    proxy_enabled = true
+  }
 }
 
 resource azurerm_firewall_policy_rule_collection_group main {
   count              = var.firewall.enable ? 1 : 0
   name               = azurerm_firewall_policy.main[0].name
   firewall_policy_id = azurerm_firewall_policy.main[0].id
-  priority           = 1000
+  priority           = 100
   network_rule_collection {
-    name     = "Outbound"
+    name     = "Internet"
     action   = "Allow"
-    priority = 1000
+    priority = 100
     rule {
       name                  = "AllowInternet"
       protocols             = ["TCP","UDP"]
       source_addresses      = ["*"]
       destination_addresses = ["0.0.0.0/0"]
       destination_ports     = ["*"]
+    }
+  }
+  application_rule_collection {
+    name     = "FQDN"
+    action   = "Allow"
+    priority = 200
+    rule {
+      name = "AllowFQDN"
+      source_addresses      = ["*"]
+      destination_fqdn_tags = ["*"]
+      protocols {
+        type = "Http"
+        port = 80
+      }
+      protocols {
+        type = "Https"
+        port = 443
+      }
     }
   }
 }

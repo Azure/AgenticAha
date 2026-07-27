@@ -5,6 +5,10 @@
 # Monitor (https://learn.microsoft.com/azure/azure-monitor/overview) #
 ######################################################################
 
+data azurerm_resource_group monitor {
+  name = var.monitor.workspace.resourceGroupName
+}
+
 locals {
   monitorNetworks = [local.virtualNetwork]
 }
@@ -86,8 +90,8 @@ resource azurerm_private_endpoint monitor {
     for virtualNetwork in local.monitorNetworks : virtualNetwork.key => virtualNetwork
   }
   name                = "${azurerm_monitor_private_link_scope.monitor.name}-monitor"
-  resource_group_name = each.value.resourceGroup.name
-  location            = each.value.resourceGroup.location
+  resource_group_name = data.azurerm_resource_group.monitor.name
+  location            = data.azurerm_resource_group.monitor.location
   subnet_id           = "${each.value.id}/subnets/Storage"
   private_service_connection {
     name                           = azurerm_monitor_private_link_scope.monitor.name

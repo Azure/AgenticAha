@@ -70,7 +70,7 @@ resource azapi_resource linux {
     for imageTemplate in var.imageBuilder.templates : imageTemplate.name => imageTemplate if (imageTemplate.enable && strcontains(lower(imageTemplate.source.imageDefinition.name), "lnx")) && var.imageBuilder.enable
   }
   name      = each.value.name
-  type      = "Microsoft.VirtualMachineImages/imageTemplates@2024-02-01"
+  type      = "Microsoft.VirtualMachineImages/imageTemplates@2025-10-01"
   parent_id = azurerm_resource_group.image_builder.id
   location  = azurerm_resource_group.image_builder.location
   identity {
@@ -185,7 +185,7 @@ resource azapi_resource windows {
     for imageTemplate in var.imageBuilder.templates : imageTemplate.name => imageTemplate if (imageTemplate.enable && strcontains(lower(imageTemplate.source.imageDefinition.name), "win")) && var.imageBuilder.enable && var.image.windows.enable
   }
   name      = each.value.name
-  type      = "Microsoft.VirtualMachineImages/imageTemplates@2024-02-01"
+  type      = "Microsoft.VirtualMachineImages/imageTemplates@2025-10-01"
   parent_id = azurerm_resource_group.image_builder.id
   location  = azurerm_resource_group.image_builder.location
   identity {

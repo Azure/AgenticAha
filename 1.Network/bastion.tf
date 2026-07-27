@@ -154,8 +154,8 @@ resource azurerm_subnet_network_security_group_association bastion {
 resource azurerm_public_ip bastion {
   count               = var.bastion.enable ? 1 : 0
   name                = var.bastion.name
-  resource_group_name = data.azurerm_virtual_network.bastion[0].resource_group_name
-  location            = data.azurerm_virtual_network.bastion[0].location
+  resource_group_name = azurerm_resource_group.network.name
+  location            = azurerm_resource_group.network.location
   sku                 = "Standard"
   allocation_method   = "Static"
   depends_on = [
@@ -171,8 +171,8 @@ resource azurerm_public_ip bastion {
 resource azurerm_bastion_host main {
   count                     = var.bastion.enable ? 1 : 0
   name                      = var.bastion.name
-  resource_group_name       = data.azurerm_virtual_network.bastion[0].resource_group_name
-  location                  = data.azurerm_virtual_network.bastion[0].location
+  resource_group_name       = azurerm_resource_group.network.name
+  location                  = azurerm_resource_group.network.location
   sku                       = var.bastion.type
   scale_units               = var.bastion.scaleUnits
   file_copy_enabled         = var.bastion.enableFileCopy

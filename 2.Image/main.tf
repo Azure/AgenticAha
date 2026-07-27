@@ -6,15 +6,15 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.65.0"
+      version = "~>4.79.0"
     }
     time = {
       source  = "hashicorp/time"
-      version = "~>0.13.0"
+      version = "~>0.14.0"
     }
     azapi = {
       source  = "azure/azapi"
-      version = "~>2.8.0"
+      version = "~>2.10.0"
     }
   }
   backend azurerm {

@@ -32,10 +32,10 @@ variable spokeVirtualNetworks {
     hubName   = string
     groupName = string
     location  = string
-    addressSpace = object({
+    addressSpace = list(object({
       search  = string
       replace = string
-    })
+    }))
     extendedZone = object({
       enable   = bool
       name     = string
@@ -78,12 +78,13 @@ locals {
       groupName  = virtualNetwork.groupName
       routeTable = virtualNetwork.routeTable
       addressSpace = [
-        replace(var.hubVirtualNetworks[0].addressSpace[0], virtualNetwork.addressSpace.search, virtualNetwork.addressSpace.replace)
+        replace(var.hubVirtualNetworks[0].addressSpace[0], virtualNetwork.addressSpace[0].search, virtualNetwork.addressSpace[0].replace),
+        replace(var.hubVirtualNetworks[0].addressSpace[1], virtualNetwork.addressSpace[1].search, virtualNetwork.addressSpace[1].replace)
       ]
       subnets = [
         for subnet in var.hubVirtualNetworks[0].subnets : merge(subnet, {
           addressSpace = [
-            replace(subnet.addressSpace[0], virtualNetwork.addressSpace.search, virtualNetwork.addressSpace.replace)
+            replace(replace(subnet.addressSpace[0], virtualNetwork.addressSpace[0].search, virtualNetwork.addressSpace[0].replace), virtualNetwork.addressSpace[1].search, virtualNetwork.addressSpace[1].replace)
           ]
         })
       ]

@@ -18,7 +18,7 @@ variable natGateway {
 }
 
 locals {
-  natGatewayNetworks = [local.virtualNetwork]
+  natGatewayNetworks = var.natGateway.enable ? [local.virtualNetwork] : []
   natGatewayNetworksSubnets = flatten([
     for virtualNetwork in local.natGatewayNetworks : [
       for subnet in virtualNetwork.subnets : merge(subnet, {

@@ -118,7 +118,7 @@ ccWorkspace = {
     startCluster = false
   }
   openOnDemand = {
-    enable       = true
+    enable       = false
     size         = "Standard_D4as_v5"
     userDomain   = "aihpc.com"
     startCluster = false
@@ -133,8 +133,11 @@ ccWorkspace = {
   }
   netAppFiles = {
     address      = "10.0.194.4"
-    exportPath   = "/shared"
-    mountOptions = "rw,hard,rsize=262144,wsize=262144,vers=3,tcp,_netdev"
+    mountOptions = "rw,hard,rsize=262144,wsize=262144,vers=3,tcp,_netdev,nconnect=8"
+    exportPath = {
+      scheduler = "/sched"
+      shared    = "/shared"
+    }
   }
   initMachine = {
     size = "Standard_D4as_v5"
@@ -163,25 +166,61 @@ ccWorkspace = {
   }
 }
 
-###########################################################
-# Microsoft Discovery (https://aka.ms/MicrosoftDiscovery) #
-###########################################################
+###############################################################################
+# Microsoft Discovery (https://learn.microsoft.com/azure/microsoft-discovery) #
+###############################################################################
 
 discovery = {
   enable = false
-  name   = "aihpc"
-  region = {
-    hub = "EastUS2"
-    spoke = [
-      {
-        enable   = false
-        location = "EastUS"
+  superComputers = [
+    {
+      enable = true
+      name   = "aihpcd"
+      systemPool = {
+        size = "Standard_D4s_v6"
       }
-    ]
-  }
-  sharedStorage = {
-    enable = false
-  }
+      nodePools = [
+        {
+          enable = true
+          name   = "default"
+          machine = {
+            size     = "Standard_D4s_v6"
+            priority = "Regular"
+            maxCount = 2
+          }
+          osDisk = {
+            sizeGB = 120
+            imageCacheThreshold = {
+               lowerPercent = 40
+               upperPercent = 60
+            }
+          }
+        }
+      ]
+      workspaces = [
+        {
+          enable = true
+          name   = "aihpcd"
+          chatModels = [
+            {
+              enable = true
+              format = "OpenAI"
+              name   = "gpt-5.4"
+            }
+          ]
+          projects = [
+            {
+              enable = true
+              name   = "project1"
+            }
+          ]
+        }
+      ]
+      udrOutbound = {
+        enable = false
+      }
+    }
+  ]
 }
 
 ##########################################################################################################
@@ -190,11 +229,11 @@ discovery = {
 ##########################################################################################################
 
 foundry = {
-  enable = true
-  name    = "aihpc"
-  tier    = "S0"
+  enable = false
+  name   = "aihpc"
+  tier   = "S0"
   subDomain = {
-    name = "aihpc0"
+    name = "maihpc"
   }
   projects = [
     {
@@ -217,7 +256,7 @@ foundry = {
 ####################################################################################
 
 search = {
-  enable         = true
+  enable         = false
   name           = "aihpc"
   tier           = "basic"
   hostingMode    = "default"
@@ -230,7 +269,7 @@ search = {
 ##############################################################################
 
 updateManager = {
-  enable = true
+  enable = false
   name   = "aihpc"
   guestPatch = {
     window = {
@@ -304,18 +343,25 @@ monitor = { # https://learn.microsoft.com/azure/azure-monitor/monitor-overview
     name              = "aihpc"
     resourceGroupName = "HPC.Monitor"
   }
+  grafanaDashboard = {
+    name              = "aihpc"
+    resourceGroupName = "HPC.Monitor"
+  }
 }
 
 virtualNetwork = { # https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview
-  name              = "HPC"
-  resourceGroupName = "HPC.Network.SouthCentralUS"
-  subnetNameCycle   = "CycleCloud"
-  subnetNameCluster = "Cluster"
-  subnetNameAICore  = "AICore"
-  subnetNameAIAgent = "AIAgent"
+  name               = "HPC"
+  resourceGroupName  = "HPC.Network.UKSouth"
+  subnetNameCycle    = "CycleCloud"
+  subnetNameCluster  = "Cluster"
   subnetNameAIDiscovery = {
-    storage = "StorageANF"
-    compute = "Cluster"
+    storage     = "Storage"
+    compute     = "AKSSystem"
+    computePool = "AKSCluster"
+    search      = "AISearch"
+    agent       = "AIAgent"
+    workspace   = "AIWorkspace"
+    endpoint    = "AIDiscovery"
   }
   privateDnsZone = {
     name              = "privatelink.blob.core.windows.net"
@@ -330,7 +376,7 @@ virtualNetwork = { # https://learn.microsoft.com/azure/virtual-network/virtual-n
         enable       = false
         ipAddress    = ""
         exportPath   = ""
-        mountOptions = "ro,hard,rsize=262144,wsize=262144,vers=3,tcp,_netdev"
+        mountOptions = "ro,hard,rsize=262144,wsize=262144,vers=3,tcp,_netdev,nconnect=8"
       }
     },
     {
@@ -341,7 +387,7 @@ virtualNetwork = { # https://learn.microsoft.com/azure/virtual-network/virtual-n
         enable       = false
         ipAddress    = ""
         exportPath   = ""
-        mountOptions = "ro,hard,rsize=262144,wsize=262144,vers=3,tcp,_netdev"
+        mountOptions = "ro,hard,rsize=262144,wsize=262144,vers=3,tcp,_netdev,nconnect=8"
       }
     }
   ]
@@ -353,8 +399,13 @@ computeGallery = { # https://learn.microsoft.com/azure/virtual-machines/compute-
 }
 
 storageAccount = { # https://learn.microsoft.com/azure/storage/common/storage-account-overview
-  name              = "aihpc0"
-  resourceGroupName = "HPC"
+  name              = "aihpc1"
+  resourceGroupName = "HPC.Storage"
+}
+
+storageAccountDiscovery = { # https://learn.microsoft.com/azure/storage/common/storage-account-overview
+  name              = "aihpcd"
+  resourceGroupName = "HPC.Storage"
 }
 
 mySqlFlexibleServer = { # https://learn.microsoft.com/azure/mysql/flexible-server/overview

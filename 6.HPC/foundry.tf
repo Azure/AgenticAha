@@ -41,7 +41,7 @@ resource azurerm_cognitive_account foundry {
     ]
   }
   network_injection {
-    subnet_id = data.azurerm_subnet.ai_agent[0].id
+    subnet_id = data.azurerm_subnet.ai_agent.id
     scenario  = "agent"
   }
   storage {
@@ -79,9 +79,9 @@ resource azurerm_network_security_perimeter_association foundry {
   access_mode                           = var.networkSecurityPerimeter.resourceAccessMode
 }
 
-# ###############################################################################################
-# # Private Endpoint (https://learn.microsoft.com/azure/private-link/private-endpoint-overview) #
-# ###############################################################################################
+# #############################################################################################
+# Private Endpoint (https://learn.microsoft.com/azure/private-link/private-endpoint-overview) #
+# #############################################################################################
 
 resource azurerm_private_dns_zone ai_cognitive {
   count               = var.foundry.enable ? 1 : 0
@@ -130,7 +130,7 @@ resource azurerm_private_endpoint foundry {
   name                = lower(azurerm_cognitive_account.foundry[0].name)
   resource_group_name = azurerm_cognitive_account.foundry[0].resource_group_name
   location            = azurerm_cognitive_account.foundry[0].location
-  subnet_id           = data.azurerm_subnet.ai_core.id
+  subnet_id           = data.azurerm_subnet.ai_discovery.id
   private_service_connection {
     name                           = azurerm_cognitive_account.foundry[0].name
     private_connection_resource_id = azurerm_cognitive_account.foundry[0].id

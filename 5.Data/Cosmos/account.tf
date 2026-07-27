@@ -100,7 +100,7 @@ resource azurerm_cosmosdb_account main {
   multiple_write_locations_enabled = var.cosmos.multiRegionWrite.enable
   automatic_failover_enabled       = var.cosmos.automaticFailover.enable
   public_network_access_enabled    = false
-  local_authentication_disabled    = true
+  local_authentication_enabled     = false
   default_identity_type            = "UserAssignedIdentity=${data.azurerm_user_assigned_identity.main.id}"
   identity {
     type = "UserAssigned"

@@ -15,7 +15,8 @@ hubVirtualNetworks = [
     groupName = "USSouthCentral"
     location  = "SouthCentralUS"
     addressSpace = [
-      "10.0.0.0/16"
+      "10.0.0.0/16",
+      "172.16.0.0/16"
     ]
     dnsAddresses = [
     ]
@@ -134,13 +135,39 @@ hubVirtualNetworks = [
         serviceDelegation = null
       },
       {
-        name = "AKS"
+        name = "AKSCluster"
         addressSpace = [
-          "10.0.198.0/24"
+          "10.0.198.0/25"
         ]
         serviceEndpoints = [
+          "Microsoft.Storage"
         ]
         serviceDelegation = null
+      },
+      {
+        name = "AKSSystem"
+        addressSpace = [
+          "10.0.198.128/26"
+        ]
+        serviceEndpoints = [
+          "Microsoft.Storage"
+        ]
+        serviceDelegation = null
+      },
+      {
+        name = "AKSAPI"
+        addressSpace = [
+          "10.0.198.192/26"
+        ]
+        serviceEndpoints = [
+          "Microsoft.Storage"
+        ]
+        serviceDelegation = {
+          service = "Microsoft.ContainerService/managedClusters"
+          actions = [
+            "Microsoft.Network/virtualNetworks/subnets/join/action"
+          ]
+        }
       },
       {
         name = "AppGateway"
@@ -172,18 +199,9 @@ hubVirtualNetworks = [
         }
       },
       {
-        name = "AICore"
+        name = "AISearch"
         addressSpace = [
           "10.0.201.0/24"
-        ]
-        serviceEndpoints = [
-        ]
-        serviceDelegation = null
-      },
-      {
-        name = "AIAgent"
-        addressSpace = [
-          "10.0.202.0/24"
         ]
         serviceEndpoints = [
         ]
@@ -195,9 +213,48 @@ hubVirtualNetworks = [
         }
       },
       {
+        name = "AIAgent"
+        addressSpace = [
+          "10.0.202.0/24"
+        ]
+        serviceEndpoints = [
+          "Microsoft.Storage"
+        ]
+        serviceDelegation = {
+          service = "Microsoft.App/environments"
+          actions = [
+            "Microsoft.Network/virtualNetworks/subnets/join/action"
+          ]
+        }
+      },
+      {
+        name = "AIWorkspace"
+        addressSpace = [
+          "10.0.203.0/24"
+        ]
+        serviceEndpoints = [
+          "Microsoft.Storage"
+        ]
+        serviceDelegation = {
+          service = "Microsoft.App/environments"
+          actions = [
+            "Microsoft.Network/virtualNetworks/subnets/join/action"
+          ]
+        }
+      },
+      {
+        name = "AIDiscovery"
+        addressSpace = [
+          "10.0.204.0/24"
+        ]
+        serviceEndpoints = [
+        ]
+        serviceDelegation = null
+      },
+      {
         name = "CycleCloud"
         addressSpace = [
-          "10.0.203.0/26"
+          "10.0.205.0/26"
         ]
         serviceEndpoints = [
         ]
@@ -258,10 +315,16 @@ spokeVirtualNetworks = [
     hubName   = "US"
     groupName = "USWest"
     location  = "WestUS"
-    addressSpace = {
-      search  = "10.0"
-      replace = "10.1"
-    }
+    addressSpace = [
+      {
+        search  = "10.0"
+        replace = "10.1"
+      },
+      {
+        search  = "172.16"
+        replace = "172.17"
+      }
+    ]
     extendedZone = {
       enable   = false
       name     = ""
@@ -285,10 +348,16 @@ spokeVirtualNetworks = [
     hubName   = "US"
     groupName = "USWest"
     location  = "WestUS"
-    addressSpace = {
-      search  = "10.0"
-      replace = "10.2"
-    }
+    addressSpace = [
+      {
+        search  = "10.0"
+        replace = "10.2"
+      },
+      {
+        search  = "172.16"
+        replace = "172.18"
+      }
+    ]
     extendedZone = {
       enable   = true
       name     = "LosAngeles"
@@ -312,10 +381,16 @@ spokeVirtualNetworks = [
     hubName   = "US"
     groupName = "USCentral"
     location  = "CentralUS"
-    addressSpace = {
-      search  = "10.0"
-      replace = "10.3"
-    }
+    addressSpace = [
+      {
+        search  = "10.0"
+        replace = "10.3"
+      },
+      {
+        search  = "172.16"
+        replace = "172.19"
+      }
+    ]
     extendedZone = {
       enable   = false
       name     = ""
@@ -328,7 +403,7 @@ spokeVirtualNetworks = [
           enable         = true
           name           = "Internet"
           addressPrefix  = "0.0.0.0/0"
-          nextHopType    = "None"
+          nextHopType    = "VirtualAppliance"
           nextHopAddress = ""
         }
       ]
@@ -339,10 +414,16 @@ spokeVirtualNetworks = [
     hubName   = "US"
     groupName = "USEast"
     location  = "EastUS"
-    addressSpace = {
-      search  = "10.0"
-      replace = "10.4"
-    }
+    addressSpace = [
+      {
+        search  = "10.0"
+        replace = "10.4"
+      },
+      {
+        search  = "172.16"
+        replace = "172.20"
+      }
+    ]
     extendedZone = {
       enable   = false
       name     = ""
@@ -366,10 +447,49 @@ spokeVirtualNetworks = [
     hubName   = "US"
     groupName = "USEast"
     location  = "EastUS2"
-    addressSpace = {
-      search  = "10.0"
-      replace = "10.5"
+    addressSpace = [
+      {
+        search  = "10.0"
+        replace = "10.5"
+      },
+      {
+        search  = "172.16"
+        replace = "172.21"
+      }
+    ]
+    extendedZone = {
+      enable   = false
+      name     = ""
+      location = ""
     }
+    routeTable = {
+      enable = true
+      routes = [
+        {
+          enable         = true
+          name           = "Internet"
+          addressPrefix  = "0.0.0.0/0"
+          nextHopType    = "VirtualAppliance"
+          nextHopAddress = ""
+        }
+      ]
+    }
+  },
+  {
+    enable    = true
+    hubName   = "US"
+    groupName = "USCentral"
+    location  = "UKSouth"
+    addressSpace = [
+      {
+        search  = "10.0"
+        replace = "10.6"
+      },
+      {
+        search  = "172.16"
+        replace = "172.22"
+      }
+    ]
     extendedZone = {
       enable   = false
       name     = ""
@@ -395,7 +515,7 @@ spokeVirtualNetworks = [
 #################################################################################
 
 virtualWAN = {
-  enable = true
+  enable = false
   name   = "aihpc"
   type   = "Standard"
   hubs = [
@@ -429,7 +549,7 @@ virtualWAN = {
     enable = true
   }
   vpnGateway = { # Virtual WAN VPN Gateway (https://learn.microsoft.com/azure/virtual-wan/connect-virtual-network-gateway-vwan)
-    enable = true
+    enable = false
     name   = "aihpc"
     connections = [
       {
@@ -456,7 +576,7 @@ virtualWAN = {
           }
         }
         pointToSite = {
-          enable = true
+          enable = false
           client = {
             addressSpace = [
               "10.30.0.0/24"
@@ -576,11 +696,11 @@ bastion = {
 ##########################################################################################################################
 
 natGateway = {
-  enable = true
+  enable = false
   name   = "Gateway"
-  tier   = "Standard"
+  tier   = "StandardV2"
   ipAddress = {
-    tier = "Standard"
+    tier = "StandardV2"
     type = "Regional"
   }
 }
@@ -590,7 +710,7 @@ natGateway = {
 ################################################################################################################
 
 networkPeering = {
-  enable                      = false
+  enable                      = true
   allowRemoteNetworkAccess    = true
   allowRemoteForwardedTraffic = true
   allowGatewayTransit         = true

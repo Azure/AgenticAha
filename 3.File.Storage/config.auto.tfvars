@@ -10,6 +10,41 @@ resourceGroupName = "HPC.Storage"
 storageAccounts = [
   {
     enable               = true
+    region               = "UK South"
+    name                 = "aihpcd"    # Name must be globally unique (lowercase alphanumeric)
+    type                 = "StorageV2" # https://learn.microsoft.com/azure/storage/common/storage-account-overview
+    tier                 = "Standard"  # https://learn.microsoft.com/azure/storage/common/storage-account-overview#performance-tiers
+    redundancy           = "LRS"       # https://learn.microsoft.com/azure/storage/common/storage-redundancy
+    enableHttpsOnly      = true        # https://learn.microsoft.com/azure/storage/common/storage-require-secure-transfer
+    enableBlobNfsV3      = false       # https://learn.microsoft.com/azure/storage/blobs/network-file-system-protocol-support
+    enableLargeFileShare = false       # https://learn.microsoft.com/azure/storage/files/storage-how-to-create-file-share#advanced
+    privateEndpointTypes = [ # https://learn.microsoft.com/azure/storage/common/storage-private-endpoints
+      "blob"
+    ]
+    blobContainers = [ # https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction
+      {
+        enable = true
+        name   = "discoveryoutputs"
+      }
+    ]
+    fileShares = [ # https://learn.microsoft.com/azure/storage/files/storage-files-introduction
+    ]
+    corsRules = [
+      {
+        allowedHeaders = ["*"]
+        allowedMethods = ["GET","HEAD","DELETE","OPTIONS","PUT"]
+        allowedOrigins = ["https://studio.discovery.microsoft.com","https://vscode.dev","https://*.vscode-cdn.net"]
+        exposedHeaders = ["*"]
+        maxAgeSeconds  = 200
+      }
+    ]
+    extendedZone = {
+      enable = false
+    }
+  },
+  {
+    enable               = true
+    region               = ""
     name                 = "aihpc1"           # Name must be globally unique (lowercase alphanumeric)
     type                 = "BlockBlobStorage" # https://learn.microsoft.com/azure/storage/common/storage-account-overview
     tier                 = "Premium"          # https://learn.microsoft.com/azure/storage/common/storage-account-overview#performance-tiers
@@ -28,12 +63,15 @@ storageAccounts = [
     ]
     fileShares = [ # https://learn.microsoft.com/azure/storage/files/storage-files-introduction
     ]
+    corsRules = [
+    ]
     extendedZone = {
       enable = false
     }
   },
   {
     enable               = false
+    region               = ""
     name                 = "aihpc2"      # Name must be globally unique (lowercase alphanumeric)
     type                 = "FileStorage" # https://learn.microsoft.com/azure/storage/common/storage-account-overview
     tier                 = "Premium"     # https://learn.microsoft.com/azure/storage/common/storage-account-overview#performance-tiers
@@ -54,6 +92,8 @@ storageAccounts = [
         accessTier     = "Premium"
         accessProtocol = "NFS"
       }
+    ]
+    corsRules = [
     ]
     extendedZone = {
       enable = false

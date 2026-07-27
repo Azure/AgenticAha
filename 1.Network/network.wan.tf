@@ -110,10 +110,14 @@ resource azurerm_virtual_hub_connection main {
   name                      = each.value.key
   remote_virtual_network_id = each.value.id
   virtual_hub_id            = azurerm_virtual_hub.main[each.value.hubName].id
-  internet_security_enabled = true
+  internet_security_enabled = each.value.key != local.virtualNetworks[0].key
   routing {
+    associated_route_table_id = "${azurerm_virtual_hub.main[each.value.hubName].id}/hubRouteTables/defaultRouteTable"
     propagated_route_table {
       labels = ["default"]
     }
   }
+  depends_on = [
+    azurerm_virtual_network.main
+  ]
 }
