@@ -2,19 +2,15 @@
 # Licensed under the MIT License.
 
 terraform {
-  required_version = ">=1.14.0"
+  required_version = ">=1.17.0"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.79.0"
-    }
-    local = {
-      source  = "hashicorp/local"
-      version = "~>2.9.0"
+      version = "~>5.11.0"
     }
     azapi = {
       source  = "azure/azapi"
-      version = "~>2.10.0"
+      version = "~>2.13.0"
     }
   }
   backend azurerm {
@@ -44,33 +40,6 @@ variable managedIdentity {
   })
 }
 
-variable keyVault {
-  type = object({
-    name              = string
-    resourceGroupName = string
-    secretName = object({
-      adminUsername = string
-      adminPassword = string
-      sshKeyPublic  = string
-      sshKeyPrivate = string
-    })
-  })
-}
-
-variable monitor {
-  type = object({
-    enable = bool
-    workspace = object({
-      name              = string
-      resourceGroupName = string
-    })
-    grafanaDashboard = object({
-      name              = string
-      resourceGroupName = string
-    })
-  })
-}
-
 variable networkSecurityPerimeter {
   type = object({
     name               = string
@@ -84,39 +53,19 @@ variable virtualNetwork {
   type = object({
     name              = string
     resourceGroupName = string
-    subnetNameCycle   = string
-    subnetNameCluster = string
-    subnetNameAIDiscovery = object({
-      storage     = string
+    subnetName = object({
       compute     = string
+      computeAPI  = string
       computePool = string
-      search      = string
-      agent       = string
       workspace   = string
       endpoint    = string
+      agent       = string
+      search      = string
     })
     privateDnsZone = object({
       name              = string
       resourceGroupName = string
     })
-    spokes = list(object({
-      enable            = bool
-      resourceGroupName = string
-      location          = string
-      nfs = object({
-        enable       = bool
-        ipAddress    = string
-        exportPath   = string
-        mountOptions = string
-      })
-    }))
-  })
-}
-
-variable computeGallery {
-  type = object({
-    name              = string
-    resourceGroupName = string
   })
 }
 
@@ -127,16 +76,12 @@ variable storageAccount {
   })
 }
 
-variable storageAccountDiscovery {
+variable netAppFilesVolume {
   type = object({
+    enable            = bool
     name              = string
-    resourceGroupName = string
-  })
-}
-
-variable mySqlFlexibleServer {
-  type = object({
-    name              = string
+    poolName          = string
+    accountName       = string
     resourceGroupName = string
   })
 }
@@ -157,51 +102,6 @@ data azurerm_user_assigned_identity main {
   resource_group_name = var.managedIdentity.resourceGroupName
 }
 
-data azurerm_key_vault main {
-  name                = var.keyVault.name
-  resource_group_name = var.keyVault.resourceGroupName
-}
-
-data azurerm_key_vault_secret admin_username {
-  name         = var.keyVault.secretName.adminUsername
-  key_vault_id = data.azurerm_key_vault.main.id
-}
-
-data azurerm_key_vault_secret admin_password {
-  name         = var.keyVault.secretName.adminPassword
-  key_vault_id = data.azurerm_key_vault.main.id
-}
-
-data azurerm_key_vault_secret ssh_key_public {
-  name         = var.keyVault.secretName.sshKeyPublic
-  key_vault_id = data.azurerm_key_vault.main.id
-}
-
-data azurerm_key_vault_secret ssh_key_private {
-  name         = var.keyVault.secretName.sshKeyPrivate
-  key_vault_id = data.azurerm_key_vault.main.id
-}
-
-data azurerm_monitor_workspace main {
-  name                = var.monitor.workspace.name
-  resource_group_name = var.monitor.workspace.resourceGroupName
-}
-
-data azurerm_monitor_data_collection_endpoint main {
-  name                = basename(data.azurerm_monitor_workspace.main.default_data_collection_endpoint_id)
-  resource_group_name = split("/", data.azurerm_monitor_workspace.main.default_data_collection_endpoint_id)[4]
-}
-
-data azurerm_monitor_data_collection_rule main {
-  name                = basename(data.azurerm_monitor_workspace.main.default_data_collection_rule_id)
-  resource_group_name = split("/", data.azurerm_monitor_workspace.main.default_data_collection_rule_id)[4]
-}
-
-data azurerm_dashboard_grafana main {
-  name                = var.monitor.grafanaDashboard.name
-  resource_group_name = var.monitor.grafanaDashboard.resourceGroupName
-}
-
 data azurerm_network_security_perimeter main {
   name                = var.networkSecurityPerimeter.name
   resource_group_name = var.networkSecurityPerimeter.resourceGroupName
@@ -213,62 +113,50 @@ data azurerm_network_security_perimeter_profile main {
 }
 
 data azurerm_virtual_network main {
-  for_each = {
-    for virtualNetwork in local.virtualNetworks : virtualNetwork.key => virtualNetwork
-  }
   name                = var.virtualNetwork.name
-  resource_group_name = each.value.resourceGroupName
+  resource_group_name = var.virtualNetwork.resourceGroupName
 }
 
-data azurerm_subnet cyclcloud {
-  for_each = {
-    for virtualNetwork in local.virtualNetworks : virtualNetwork.key => virtualNetwork
-  }
-  name                 = var.virtualNetwork.subnetNameCycle
-  resource_group_name  = data.azurerm_virtual_network.main[each.value.key].resource_group_name
-  virtual_network_name = data.azurerm_virtual_network.main[each.value.key].name
+data azurerm_subnet ai_compute {
+  name                 = var.virtualNetwork.subnetName.compute
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
-data azurerm_subnet ai_search {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.search
-  resource_group_name  = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].resource_group_name
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
+data azurerm_subnet ai_compute_api {
+  name                 = var.virtualNetwork.subnetName.computeAPI
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
-data azurerm_subnet ai_agent {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.agent
-  resource_group_name  = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].resource_group_name
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
+data azurerm_subnet ai_compute_pool {
+  name                 = var.virtualNetwork.subnetName.computePool
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
 data azurerm_subnet ai_workspace {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.workspace
-  resource_group_name  = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].resource_group_name
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
+  name                 = var.virtualNetwork.subnetName.workspace
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
-data azurerm_subnet ai_discovery {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.endpoint
-  resource_group_name  = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].resource_group_name
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
+data azurerm_subnet ai_endpoint {
+  name                 = var.virtualNetwork.subnetName.endpoint
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
-data azurerm_subnet ai_discovery_storage {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.storage
-  resource_group_name  = var.virtualNetwork.resourceGroupName
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
+data azurerm_subnet ai_agent {
+  name                 = var.virtualNetwork.subnetName.agent
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
-data azurerm_subnet ai_discovery_compute {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.compute
-  resource_group_name  = var.virtualNetwork.resourceGroupName
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
-}
-
-data azurerm_subnet ai_discovery_compute_pool {
-  name                 = var.virtualNetwork.subnetNameAIDiscovery.computePool
-  resource_group_name  = var.virtualNetwork.resourceGroupName
-  virtual_network_name = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].name
+data azurerm_subnet ai_search {
+  name                 = var.virtualNetwork.subnetName.search
+  resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.main.name
 }
 
 data azurerm_private_dns_zone storage_blob {
@@ -276,46 +164,22 @@ data azurerm_private_dns_zone storage_blob {
   resource_group_name = var.virtualNetwork.privateDnsZone.resourceGroupName
 }
 
-data azurerm_shared_image_gallery main {
-  name                = var.computeGallery.name
-  resource_group_name = var.computeGallery.resourceGroupName
-}
-
 data azurerm_storage_account main {
   name                = var.storageAccount.name
   resource_group_name = var.storageAccount.resourceGroupName
 }
 
-data azurerm_storage_account discovery {
-  name                = var.storageAccountDiscovery.name
-  resource_group_name = var.storageAccountDiscovery.resourceGroupName
+data azurerm_netapp_volume main {
+  count               = var.netAppFilesVolume.enable ? 1 : 0
+  name                = var.netAppFilesVolume.name
+  pool_name           = var.netAppFilesVolume.poolName
+  account_name        = var.netAppFilesVolume.accountName
+  resource_group_name = var.netAppFilesVolume.resourceGroupName
 }
 
-locals {
-  virtualNetworks = concat([merge(var.virtualNetwork, {key = var.virtualNetwork.resourceGroupName})], [
-    for spoke in var.virtualNetwork.spokes : merge(var.virtualNetwork, {
-      key               = spoke.resourceGroupName
-      resourceGroupName = spoke.resourceGroupName
-      location          = spoke.location
-    }) if spoke.enable
-  ])
-}
-
-resource azurerm_resource_group cyclecloud {
-  for_each = {
-    for ccwsCluster in local.ccwsClusters : ccwsCluster.resourceGroup.value => ccwsCluster
-  }
-  name     = each.value.resourceGroup.value
-  location = each.value.location.value
-  tags = {
-    Module = basename(path.cwd)
-  }
-}
-
-resource azurerm_resource_group ai_discovery {
-  count    = var.discovery.enable ? 1 : 0
-  name     = "${var.resourceGroupName}.AI.Discovery"
-  location = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].location
+resource azurerm_resource_group discovery {
+  name     = "${var.resourceGroupName}.Discovery"
+  location = var.discovery.regionOverride.home
   tags = {
     Module = basename(path.cwd)
   }
@@ -324,7 +188,7 @@ resource azurerm_resource_group ai_discovery {
 resource azurerm_resource_group ai_foundry {
   count    = var.foundry.enable ? 1 : 0
   name     = "${var.resourceGroupName}.AI.Foundry"
-  location = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].location
+  location = data.azurerm_virtual_network.main.location
   tags = {
     Module = basename(path.cwd)
   }
@@ -333,16 +197,7 @@ resource azurerm_resource_group ai_foundry {
 resource azurerm_resource_group ai_search {
   count    = var.search.enable ? 1 : 0
   name     = "${var.resourceGroupName}.AI.Search"
-  location = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].location
-  tags = {
-    Module = basename(path.cwd)
-  }
-}
-
-resource azurerm_resource_group update_manager {
-  count    = var.updateManager.enable ? 1 : 0
-  name     = "${var.resourceGroupName}.UpdateManager"
-  location = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].location
+  location = data.azurerm_virtual_network.main.location
   tags = {
     Module = basename(path.cwd)
   }

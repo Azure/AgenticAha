@@ -37,15 +37,15 @@ resource azurerm_role_assignment storage_blob_data_contributor {
 }
 
 resource azurerm_storage_account main {
-  name                              = local.storage.accountName
-  resource_group_name               = azurerm_resource_group.foundation.name
-  location                          = azurerm_resource_group.foundation.location
-  account_kind                      = var.storage.account.type
-  account_replication_type          = var.storage.account.redundancy
-  account_tier                      = var.storage.account.performance
-  infrastructure_encryption_enabled = true
-  allow_nested_items_to_be_public   = false
-  shared_access_key_enabled         = false
+  name                            = local.storage.accountName
+  resource_group_name             = azurerm_resource_group.foundation.name
+  location                        = azurerm_resource_group.foundation.location
+  account_kind                    = var.storage.account.type
+  account_replication_type        = var.storage.account.redundancy
+  account_tier                    = var.storage.account.performance
+  public_network_access           = "SecuredByPerimeter"
+  allow_nested_items_to_be_public = false
+  shared_access_key_enabled       = false
   identity {
     type = "UserAssigned"
     identity_ids = [
@@ -57,14 +57,8 @@ resource azurerm_storage_account main {
     ip_rules = [
       jsondecode(data.http.client_address.response_body).ip
     ]
-  }
-  blob_properties {
-    cors_rule {
-      allowed_origins    = ["https://studio.discovery.microsoft.com","https://vscode.dev","https://*.vscode-cnd.net"]
-      allowed_methods    = ["GET","HEAD","PUT","DELETE"]
-      allowed_headers    = ["*"]
-      exposed_headers    = ["*"]
-      max_age_in_seconds = 200
+    private_link_access {
+      endpoint_resource_id = "/subscriptions/${data.azurerm_subscription.current.subscription_id}/providers/Microsoft.Security/datascanners/storageDataScanner"
     }
   }
 }

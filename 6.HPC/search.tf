@@ -57,11 +57,10 @@ resource azurerm_private_dns_zone search {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link search {
-  count                 = var.search.enable && var.search.tier != "free" ? 1 : 0
-  name                  = "ai-search"
-  resource_group_name   = azurerm_private_dns_zone.search[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.search[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].id
+  count               = var.search.enable && var.search.tier != "free" ? 1 : 0
+  name                = "ai-search"
+  private_dns_zone_id = azurerm_private_dns_zone.search[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint search {

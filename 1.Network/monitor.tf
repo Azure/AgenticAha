@@ -37,10 +37,9 @@ resource azurerm_private_dns_zone_virtual_network_link monitor {
   for_each = {
     for virtualNetwork in local.monitorNetworks : virtualNetwork.key => virtualNetwork
   }
-  name                  = "${lower(each.value.key)}-monitor"
-  resource_group_name   = azurerm_private_dns_zone.monitor.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.monitor.name
-  virtual_network_id    = each.value.id
+  name                = "${lower(each.value.key)}-monitor"
+  private_dns_zone_id = azurerm_private_dns_zone.monitor.id
+  virtual_network_id  = each.value.id
   depends_on = [
     azurerm_virtual_network.main
   ]
@@ -50,10 +49,9 @@ resource azurerm_private_dns_zone_virtual_network_link monitor_opinsights_oms {
   for_each = {
     for virtualNetwork in local.monitorNetworks : virtualNetwork.key => virtualNetwork
   }
-  name                  = "${lower(each.value.key)}-monitor-opinsights-oms"
-  resource_group_name   = azurerm_private_dns_zone.monitor_opinsights_oms.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.monitor_opinsights_oms.name
-  virtual_network_id    = each.value.id
+  name                = "${lower(each.value.key)}-monitor-opinsights-oms"
+  private_dns_zone_id = azurerm_private_dns_zone.monitor_opinsights_oms.id
+  virtual_network_id  = each.value.id
   depends_on = [
     azurerm_virtual_network.main
   ]
@@ -63,10 +61,9 @@ resource azurerm_private_dns_zone_virtual_network_link monitor_opinsights_ods {
   for_each = {
     for virtualNetwork in local.monitorNetworks : virtualNetwork.key => virtualNetwork
   }
-  name                  = "${lower(each.value.key)}-monitor-opinsights-ods"
-  resource_group_name   = azurerm_private_dns_zone.monitor_opinsights_ods.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.monitor_opinsights_ods.name
-  virtual_network_id    = each.value.id
+  name                = "${lower(each.value.key)}-monitor-opinsights-ods"
+  private_dns_zone_id = azurerm_private_dns_zone.monitor_opinsights_ods.id
+  virtual_network_id  = each.value.id
   depends_on = [
     azurerm_virtual_network.main
   ]
@@ -76,10 +73,9 @@ resource azurerm_private_dns_zone_virtual_network_link monitor_automation {
   for_each = {
     for virtualNetwork in local.monitorNetworks : virtualNetwork.key => virtualNetwork
   }
-  name                  = "${lower(each.value.key)}-monitor-automation"
-  resource_group_name   = azurerm_private_dns_zone.monitor_automation.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.monitor_automation.name
-  virtual_network_id    = each.value.id
+  name                = "${lower(each.value.key)}-monitor-automation"
+  private_dns_zone_id = azurerm_private_dns_zone.monitor_automation.id
+  virtual_network_id  = each.value.id
   depends_on = [
     azurerm_virtual_network.main
   ]

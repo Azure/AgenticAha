@@ -17,18 +17,7 @@ variable bastion {
     enableTunneling     = bool
     enableShareableLink = bool
     enableSessionRecord = bool
-    virtualNetwork = object({
-      enable            = bool
-      name              = string
-      resourceGroupName = string
-    })
   })
-}
-
-data azurerm_virtual_network bastion {
-  count               = var.bastion.enable ? 1 : 0
-  name                = var.bastion.virtualNetwork.enable ? var.bastion.virtualNetwork.name : local.virtualNetwork.name
-  resource_group_name = var.bastion.virtualNetwork.enable ? var.bastion.virtualNetwork.resourceGroupName : local.virtualNetwork.resourceGroup.name
 }
 
 resource azurerm_network_security_group bastion {
@@ -184,7 +173,7 @@ resource azurerm_bastion_host main {
   ip_configuration {
     name                 = "ipConfig"
     public_ip_address_id = azurerm_public_ip.bastion[0].id
-    subnet_id            = "${data.azurerm_virtual_network.bastion[0].id}/subnets/AzureBastionSubnet"
+    subnet_id            = "${local.virtualNetwork.id}/subnets/AzureBastionSubnet"
   }
   depends_on = [
     azurerm_subnet.main

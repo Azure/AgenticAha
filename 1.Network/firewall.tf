@@ -10,6 +10,12 @@ variable firewall {
     enable = bool
     name   = string
     tier   = string
+    insights = object({
+      enable = bool
+      dataRetention = object({
+        days = number
+      })
+    })
     virtualWAN = object({
       enable = bool
     })
@@ -28,8 +34,13 @@ resource azurerm_firewall_policy main {
       data.azurerm_user_assigned_identity.main.id
     ]
   }
-  dns {
-    proxy_enabled = true
+  dynamic insights {
+    for_each = var.firewall.insights.enable ? [1] : []
+    content {
+      default_log_analytics_workspace_id = data.azurerm_log_analytics_workspace.main.id
+      retention_in_days                  = var.firewall.insights.dataRetention.days
+      enabled                            = true
+    }
   }
 }
 
@@ -48,24 +59,6 @@ resource azurerm_firewall_policy_rule_collection_group main {
       source_addresses      = ["*"]
       destination_addresses = ["0.0.0.0/0"]
       destination_ports     = ["*"]
-    }
-  }
-  application_rule_collection {
-    name     = "FQDN"
-    action   = "Allow"
-    priority = 200
-    rule {
-      name = "AllowFQDN"
-      source_addresses      = ["*"]
-      destination_fqdn_tags = ["*"]
-      protocols {
-        type = "Http"
-        port = 80
-      }
-      protocols {
-        type = "Https"
-        port = 443
-      }
     }
   }
 }
@@ -96,17 +89,31 @@ resource azurerm_firewall virtual_network {
   sku_tier            = var.firewall.tier
   sku_name            = "AZFW_VNet"
   ip_configuration {
-    name      = "ipConfig"
-    subnet_id = "${local.virtualNetwork.id}/subnets/AzureFirewallSubnet"
-  }
-  management_ip_configuration {
-    name                 = "ipConfigManagement"
-    subnet_id            = "${local.virtualNetwork.id}/subnets/AzureFirewallManagementSubnet"
+    name                 = "ipConfig"
     public_ip_address_id = azurerm_public_ip.virtual_network[0].id
+    subnet_id            = "${local.virtualNetwork.id}/subnets/AzureFirewallSubnet"
   }
   depends_on = [
     azurerm_subnet_network_security_group_association.main
   ]
+}
+
+######################################################################
+# Monitor (https://learn.microsoft.com/azure/azure-monitor/overview) #
+######################################################################
+
+resource azurerm_monitor_diagnostic_setting virtual_network_firewall {
+  count                          = var.firewall.enable && !var.firewall.virtualWAN.enable ? 1 : 0
+  name                           = azurerm_firewall.virtual_network[0].name
+  target_resource_id             = azurerm_firewall.virtual_network[0].id
+  log_analytics_workspace_id     = data.azurerm_log_analytics_workspace.main.id
+  log_analytics_destination_type = "Dedicated"
+  enabled_log {
+    category_group = "AllLogs"
+  }
+  enabled_metric {
+    category = "AllMetrics"
+  }
 }
 
 ###############################################################################################

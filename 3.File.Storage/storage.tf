@@ -29,9 +29,9 @@ variable storageAccounts {
       accessProtocol = string
     }))
     corsRules = list(object({
-      allowedHeaders = list(string)
-      allowedMethods = list(string)
       allowedOrigins = list(string)
+      allowedMethods = list(string)
+      allowedHeaders = list(string)
       exposedHeaders = list(string)
       maxAgeSeconds  = number
     }))
@@ -44,64 +44,78 @@ variable storageAccounts {
 locals {
   storageAccounts = [
     for storageAccount in var.storageAccounts : merge(storageAccount, {
+      id = "/subscriptions/${data.azurerm_subscription.current.subscription_id}/resourceGroups/${var.resourceGroupName}/providers/Microsoft.Storage/storageAccounts/${storageAccount.name}"
       resourceGroup = {
         name     = var.resourceGroupName
-        location = storageAccount.extendedZone.enable && var.virtualNetwork.extendedZone.enable ? var.virtualNetwork.extendedZone.location : data.azurerm_virtual_network.main.location
+        location = storageAccount.extendedZone.enable && var.virtualNetwork.extendedZone.enable ? var.virtualNetwork.extendedZone.location : storageAccount.region != "" ? storageAccount.region : data.azurerm_virtual_network.main.location
       }
       extendedZone = {
         name = storageAccount.extendedZone.enable && var.virtualNetwork.extendedZone.enable ? var.virtualNetwork.extendedZone.name : null
-      }
-      storageAccount = {
-        id = "/subscriptions/${data.azurerm_subscription.current.subscription_id}/resourceGroups/${var.resourceGroupName}/providers/Microsoft.Storage/storageAccounts/${storageAccount.name}"
       }
     }) if storageAccount.enable
   ]
   privateEndpoints = flatten([
     for storageAccount in local.storageAccounts : [
-      for privateEndpointType in storageAccount.privateEndpointTypes : merge(storageAccount, {
-        key  = "${storageAccount.name}-${privateEndpointType}"
-        type = privateEndpointType
+      for privateEndpointType in storageAccount.privateEndpointTypes : {
+        key            = "${storageAccount.name}-${privateEndpointType}"
+        type           = privateEndpointType
+        storageAccount = storageAccount
+        subnetId       = storageAccount.region != "" ? "/subscriptions/${data.azurerm_subscription.current.subscription_id}/resourceGroups/HPC.Network.${storageAccount.region}/providers/Microsoft.Network/virtualNetworks/${var.virtualNetwork.name}/subnets/${var.virtualNetwork.subnetName}" : data.azurerm_subnet.storage.id
         dnsZone = {
           id = "${data.azurerm_resource_group.dns.id}/providers/Microsoft.Network/privateDnsZones/privatelink.${privateEndpointType}.core.windows.net"
         }
-      })
+      }
     ]
   ])
   blobContainers = flatten([
     for storageAccount in local.storageAccounts : [
-      for blobContainer in storageAccount.blobContainers : merge(storageAccount, blobContainer, {
-        key = "${storageAccount.name}-${blobContainer.name}"
+      for blobContainer in storageAccount.blobContainers : merge(blobContainer, {
+        key            = "${storageAccount.name}-${blobContainer.name}"
+        storageAccount = storageAccount
       }) if blobContainer.enable
     ]
   ])
   fileShares = flatten([
     for storageAccount in local.storageAccounts : [
-      for fileShare in storageAccount.fileShares : merge(storageAccount, fileShare, {
-        key = "${storageAccount.name}-${fileShare.name}"
+      for fileShare in storageAccount.fileShares : merge(fileShare, {
+        key            = "${storageAccount.name}-${fileShare.name}"
+        storageAccount = storageAccount
       }) if fileShare.enable
     ]
   ])
 }
 
-resource azurerm_role_assignment storage_blob_data_owner {
+resource azurerm_role_assignment storage_blob_owner {
   for_each = {
     for storageAccount in local.storageAccounts : storageAccount.name => storageAccount
   }
   role_definition_name = "Storage Blob Data Owner" # https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage#storage-blob-data-owner
   principal_id         = data.azurerm_client_config.current.object_id
-  scope                = each.value.storageAccount.id
+  scope                = each.value.id
   depends_on = [
     azurerm_storage_account.main
   ]
 }
 
-resource azurerm_role_assignment storage_blob_data_contributor {
+resource azurerm_role_assignment storage_blob_contributor {
   for_each = {
     for storageAccount in local.storageAccounts : storageAccount.name => storageAccount
   }
   role_definition_name = "Storage Blob Data Contributor" # https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage#storage-blob-data-contributor
   principal_id         = data.azurerm_user_assigned_identity.main.principal_id
-  scope                = each.value.storageAccount.id
+  scope                = each.value.id
+  depends_on = [
+    azurerm_storage_account.main
+  ]
+}
+
+resource azurerm_role_assignment storage_share_contributor {
+  for_each = {
+    for storageAccount in local.storageAccounts : storageAccount.name => storageAccount
+  }
+  role_definition_name = "Storage DataShare Contributor" # https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage#storage-datashare-contributor
+  principal_id         = data.azurerm_user_assigned_identity.main.principal_id
+  scope                = each.value.id
   depends_on = [
     azurerm_storage_account.main
   ]
@@ -113,8 +127,9 @@ resource time_sleep storage_rbac {
   }
   create_duration = "30s"
   depends_on = [
-    azurerm_role_assignment.storage_blob_data_owner,
-    azurerm_role_assignment.storage_blob_data_contributor
+    azurerm_role_assignment.storage_blob_owner,
+    azurerm_role_assignment.storage_blob_contributor,
+    azurerm_role_assignment.storage_share_contributor
   ]
 }
 
@@ -133,8 +148,8 @@ resource azurerm_storage_account main {
   is_hns_enabled                  = each.value.enableBlobNfsV3
   nfsv3_enabled                   = each.value.enableBlobNfsV3
   large_file_share_enabled        = each.value.enableLargeFileShare ? true : null
+  public_network_access           = "SecuredByPerimeter"
   shared_access_key_enabled       = false
-  public_network_access_enabled   = false
   allow_nested_items_to_be_public = false
   identity {
     type = "UserAssigned"
@@ -142,13 +157,19 @@ resource azurerm_storage_account main {
       data.azurerm_user_assigned_identity.main.id
     ]
   }
+  network_rules {
+    default_action = "Deny"
+    private_link_access {
+      endpoint_resource_id = "/subscriptions/${data.azurerm_subscription.current.subscription_id}/providers/Microsoft.Security/datascanners/storageDataScanner"
+    }
+  }
   blob_properties {
     dynamic cors_rule {
       for_each = each.value.corsRules
       content {
-        allowed_headers    = cors_rule.value["allowedHeaders"]
-        allowed_methods    = cors_rule.value["allowedMethods"]
         allowed_origins    = cors_rule.value["allowedOrigins"]
+        allowed_methods    = cors_rule.value["allowedMethods"]
+        allowed_headers    = cors_rule.value["allowedHeaders"]
         exposed_headers    = cors_rule.value["exposedHeaders"]
         max_age_in_seconds = cors_rule.value["maxAgeSeconds"]
       }
@@ -180,7 +201,7 @@ resource azurerm_storage_share main {
   storage_account_id = each.value.storageAccount.id
   quota              = each.value.sizeGB
   depends_on = [
-    azurerm_private_endpoint.storage
+    time_sleep.storage_rbac
   ]
 }
 
@@ -196,13 +217,13 @@ resource azurerm_network_security_perimeter_association storage {
 
 resource azurerm_private_endpoint storage {
   for_each = {
-    for privateEndpoint in local.privateEndpoints : privateEndpoint.key => privateEndpoint if privateEndpoint.extendedZone.name == null
+    for privateEndpoint in local.privateEndpoints : privateEndpoint.key => privateEndpoint
   }
   name                = each.value.key
-  resource_group_name = each.value.resourceGroup.name
-  location            = each.value.resourceGroup.location
-  # edge_zone           = each.value.extendedZone.name != "" ? each.value.extendedZone.name : null
-  subnet_id           = data.azurerm_subnet.storage.id
+  resource_group_name = each.value.storageAccount.resourceGroup.name
+  location            = each.value.storageAccount.resourceGroup.location
+  edge_zone           = each.value.storageAccount.extendedZone.name != "" ? each.value.storageAccount.extendedZone.name : null
+  subnet_id           = each.value.subnetId
   private_service_connection {
     name                           = basename(each.value.storageAccount.id)
     private_connection_resource_id = each.value.storageAccount.id

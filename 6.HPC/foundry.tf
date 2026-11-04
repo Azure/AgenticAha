@@ -102,27 +102,24 @@ resource azurerm_private_dns_zone ai_open {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link ai_cognitive {
-  count                 = var.foundry.enable ? 1 : 0
-  name                  = "ai-cognitive"
-  resource_group_name   = azurerm_private_dns_zone.ai_cognitive[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.ai_cognitive[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].id
+  count               = var.foundry.enable ? 1 : 0
+  name                = "ai-cognitive"
+  private_dns_zone_id = azurerm_private_dns_zone.ai_cognitive[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_dns_zone_virtual_network_link ai_services {
-  count                 = var.foundry.enable ? 1 : 0
-  name                  = "ai-services"
-  resource_group_name   = azurerm_private_dns_zone.ai_services[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.ai_services[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].id
+  count               = var.foundry.enable ? 1 : 0
+  name                = "ai-services"
+  private_dns_zone_id = azurerm_private_dns_zone.ai_services[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_dns_zone_virtual_network_link ai_open {
-  count                 = var.foundry.enable ? 1 : 0
-  name                  = "ai-open"
-  resource_group_name   = azurerm_private_dns_zone.ai_open[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.ai_open[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].id
+  count               = var.foundry.enable ? 1 : 0
+  name                = "ai-open"
+  private_dns_zone_id = azurerm_private_dns_zone.ai_open[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint foundry {
@@ -130,7 +127,7 @@ resource azurerm_private_endpoint foundry {
   name                = lower(azurerm_cognitive_account.foundry[0].name)
   resource_group_name = azurerm_cognitive_account.foundry[0].resource_group_name
   location            = azurerm_cognitive_account.foundry[0].location
-  subnet_id           = data.azurerm_subnet.ai_discovery.id
+  subnet_id           = data.azurerm_subnet.ai_endpoint.id
   private_service_connection {
     name                           = azurerm_cognitive_account.foundry[0].name
     private_connection_resource_id = azurerm_cognitive_account.foundry[0].id

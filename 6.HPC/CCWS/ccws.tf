@@ -7,7 +7,6 @@
 
 variable ccWorkspace {
   type = object({
-    enable = bool
     entraId = object({
       enable = bool
       app = object({
@@ -127,35 +126,7 @@ variable ccWorkspace {
     netAppFiles = object({
       address      = string
       mountOptions = string
-      exportPath = object({
-        scheduler = string
-        shared    = string
-      })
-    })
-    initMachine = object({
-      size = string
-      image = object({
-        publisher = string
-        product   = string
-        name      = string
-        version   = string
-      })
-      osDisk = object({
-        storageType = string
-        cachingMode = string
-        sizeGB      = number
-      })
-      adminLogin = object({
-        userName     = string
-        userPassword = string
-        sshKeyPublic = string
-        passwordAuth = object({
-          disable = bool
-        })
-      })
-      autoDelete = object({
-        enable = bool
-      })
+      exportPath   = string
     })
   })
 }
@@ -166,7 +137,7 @@ locals {
       value = "${var.resourceGroupName}.CycleCloud"
     }
     location = {
-      value = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].location
+      value = data.azurerm_virtual_network.main.location
     }
     entraIdInfo = {
       value = {
@@ -199,18 +170,16 @@ locals {
     }
     schedFilesystem = {
       value = {
-        type         = "nfs-existing"
-        ipAddress    = var.ccWorkspace.netAppFiles.address
-        exportPath   = var.ccWorkspace.netAppFiles.exportPath.scheduler
-        mountOptions = var.ccWorkspace.netAppFiles.mountOptions
+        type            = "nfs-new"
+        nfsCapacityInGb = 30
       }
     }
     sharedFilesystem = {
       value = {
         type         = "nfs-existing"
         ipAddress    = var.ccWorkspace.netAppFiles.address
-        exportPath   = var.ccWorkspace.netAppFiles.exportPath.shared
         mountOptions = var.ccWorkspace.netAppFiles.mountOptions
+        exportPath   = var.ccWorkspace.netAppFiles.exportPath
       }
     }
     additionalFilesystem = {
@@ -222,9 +191,9 @@ locals {
       value = {
         type             = "existing"
         name             = var.virtualNetwork.name
-        id               = data.azurerm_virtual_network.main[var.virtualNetwork.resourceGroupName].id
-        cyclecloudSubnet = var.virtualNetwork.subnetNameCycle
-        computeSubnet    = var.virtualNetwork.subnetNameCluster
+        id               = data.azurerm_virtual_network.main.id
+        cyclecloudSubnet = var.virtualNetwork.subnetName.cycleCloud
+        computeSubnet    = var.virtualNetwork.subnetName.cluster
       }
     }
     storagePrivateDnsZone = {
@@ -320,7 +289,7 @@ locals {
       }
     }
   }
-  ccwsClusters = var.ccWorkspace.enable ? concat([local.ccwsCluster], [
+  ccwsClusters = concat([local.ccwsCluster], [
     for spoke in var.virtualNetwork.spokes : merge(local.ccwsCluster, {
       resourceGroup = {
         value = "${local.ccwsCluster.resourceGroup.value}.${spoke.location}"
@@ -341,14 +310,7 @@ locals {
         })
       }
     }) if spoke.enable
-  ]) : []
-  initMachine = merge(var.ccWorkspace.initMachine, {
-    adminLogin = merge(var.ccWorkspace.initMachine.adminLogin, {
-      userName     = var.ccWorkspace.initMachine.adminLogin.userName != "" ? var.ccWorkspace.initMachine.adminLogin.userName : data.azurerm_key_vault_secret.admin_username.value
-      userPassword = var.ccWorkspace.initMachine.adminLogin.userPassword != "" ? var.ccWorkspace.initMachine.adminLogin.userPassword : data.azurerm_key_vault_secret.admin_password.value
-      sshKeyPublic = var.ccWorkspace.initMachine.adminLogin.sshKeyPublic != "" ? var.ccWorkspace.initMachine.adminLogin.sshKeyPublic : data.azurerm_key_vault_secret.ssh_key_public.value
-    })
-  })
+  ])
 }
 
 data azurerm_virtual_machine ccws {
@@ -363,7 +325,6 @@ data azurerm_virtual_machine ccws {
 }
 
 resource terraform_data mysql {
-  count = var.ccWorkspace.enable ? 1 : 0
   provisioner local-exec {
     command = "az mysql flexible-server start --resource-group ${var.mySqlFlexibleServer.resourceGroupName} --name ${var.mySqlFlexibleServer.name}"
   }
@@ -387,7 +348,7 @@ resource terraform_data ccws {
   provisioner local-exec {
     interpreter = ["pwsh","-NoProfile","-NonInteractive","-Command"]
     command = <<-PWSH
-      & "${path.module}/ccws.create.ps1" -regionName ${each.value.location.value} -resourceGroupName ${each.value.resourceGroup.value} -parameterConfigfile ${local_file.ccws[each.value.resourceGroup.value].filename}
+      & "${path.module}/ccws.ps1" -regionName ${each.value.location.value} -resourceGroupName ${each.value.resourceGroup.value} -parameterConfigfile ${local_file.ccws[each.value.resourceGroup.value].filename}
     PWSH
   }
   depends_on = [
@@ -408,7 +369,7 @@ resource terraform_data update_manager_cyclecloud {
 }
 
 output cycleCloud {
-  value = var.ccWorkspace.enable ? {
+  value = {
     ip = values(data.azurerm_virtual_machine.ccws)[0].private_ip_address
-  } : null
+  }
 }

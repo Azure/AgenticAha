@@ -11,6 +11,7 @@ variable networkPeering {
     allowRemoteNetworkAccess    = bool
     allowRemoteForwardedTraffic = bool
     allowGatewayTransit         = bool
+    useRemoteGateway            = bool
   })
 }
 
@@ -25,7 +26,7 @@ resource azurerm_virtual_network_peering hub_to_spoke {
   allow_virtual_network_access = var.networkPeering.allowRemoteNetworkAccess
   allow_forwarded_traffic      = var.networkPeering.allowRemoteForwardedTraffic
   allow_gateway_transit        = var.networkPeering.allowGatewayTransit
-  use_remote_gateways          = false
+  use_remote_gateways          = var.networkPeering.useRemoteGateway
   depends_on = [
     azurerm_subnet_network_security_group_association.main
   ]
@@ -42,7 +43,7 @@ resource azurerm_virtual_network_peering spoke_to_hub {
   allow_virtual_network_access = var.networkPeering.allowRemoteNetworkAccess
   allow_forwarded_traffic      = var.networkPeering.allowRemoteForwardedTraffic
   allow_gateway_transit        = var.networkPeering.allowGatewayTransit
-  use_remote_gateways          = false
+  use_remote_gateways          = var.networkPeering.useRemoteGateway
   depends_on = [
     azurerm_subnet_network_security_group_association.main
   ]

@@ -10,7 +10,7 @@ resourceGroupName = "HPC.Storage"
 storageAccounts = [
   {
     enable               = true
-    region               = "UK South"
+    region               = "CentralUS"
     name                 = "aihpcd"    # Name must be globally unique (lowercase alphanumeric)
     type                 = "StorageV2" # https://learn.microsoft.com/azure/storage/common/storage-account-overview
     tier                 = "Standard"  # https://learn.microsoft.com/azure/storage/common/storage-account-overview#performance-tiers
@@ -31,9 +31,9 @@ storageAccounts = [
     ]
     corsRules = [
       {
-        allowedHeaders = ["*"]
-        allowedMethods = ["GET","HEAD","DELETE","OPTIONS","PUT"]
         allowedOrigins = ["https://studio.discovery.microsoft.com","https://vscode.dev","https://*.vscode-cdn.net"]
+        allowedMethods = ["GET","HEAD","DELETE","OPTIONS","PUT"]
+        allowedHeaders = ["*"]
         exposedHeaders = ["*"]
         maxAgeSeconds  = 200
       }
@@ -263,7 +263,7 @@ keyVault = { # https://learn.microsoft.com/azure/key-vault/general/overview
 networkSecurityPerimeter = { # https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts
   name               = "aihpc"
   profileName        = "default"
-  resourceGroupName  = "HPC.Network"
+  resourceGroupName  = "HPC"
   resourceAccessMode = "Enforced"
 }
 

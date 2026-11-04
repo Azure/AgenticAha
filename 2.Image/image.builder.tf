@@ -169,7 +169,6 @@ resource azapi_resource linux {
       ]
     }
   }
-  schema_validation_enabled = false
   lifecycle {
     ignore_changes = [
       body
@@ -284,7 +283,6 @@ resource azapi_resource windows {
       ]
     }
   }
-  schema_validation_enabled = false
   lifecycle {
     ignore_changes = [
       body

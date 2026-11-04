@@ -22,7 +22,20 @@ variable hubVirtualNetworks {
         service = string
         actions = list(string)
       })
+      privateLinkService = object({
+        enable = bool
+      })
     }))
+    routeTable = object({
+      enable = bool
+      routes = list(object({
+        enable         = bool
+        name           = string
+        addressPrefix  = string
+        nextHopType    = string
+        nextHopAddress = string
+      }))
+    })
   }))
 }
 
@@ -137,10 +150,15 @@ resource azurerm_subnet main {
   resource_group_name                           = each.value.resourceGroup.name
   virtual_network_name                          = each.value.virtualNetwork.name
   address_prefixes                              = each.value.addressSpace
-  service_endpoints                             = length(each.value.serviceEndpoints) > 0 ? each.value.serviceEndpoints : null
+  private_link_service_network_policies_enabled = !each.value.privateLinkService.enable
   private_endpoint_network_policies             = "Enabled"
-  private_link_service_network_policies_enabled = true
   default_outbound_access_enabled               = false
+  dynamic service_endpoint {
+    for_each = each.value.serviceEndpoints
+    content {
+      service = service_endpoint.value
+    }
+  }
   dynamic delegation {
     for_each = each.value.serviceDelegation != null ? [1] : []
     content {

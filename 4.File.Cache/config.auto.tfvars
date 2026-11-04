@@ -124,8 +124,8 @@ keyVault = { # https://learn.microsoft.com/azure/key-vault/general/overview
 virtualNetworkStorage = { # https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview
   name              = "HPC"
   subnetName        = "Storage"
-  resourceGroupName = "HPC.Network.CentralUS"
-  securityGroupName = "HPC-CentralUS-Storage"
+  resourceGroupName = "HPC.Network.WestUS"
+  securityGroupName = "HPC-WestUS-Storage"
 }
 
 virtualNetworkCache = { # https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview

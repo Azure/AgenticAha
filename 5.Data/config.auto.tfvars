@@ -71,26 +71,6 @@ mySQL = {
   ]
 }
 
-################################################################################################
-# Microsoft Fabric (https://learn.microsoft.com/fabric/fundamentals/microsoft-fabric-overview) #
-################################################################################################
-
-msFabric = {
-  capacity = {
-    enable   = false
-    name     = "aihpc"
-    size     = "F2"
-    location = "CentralUS"
-  }
-  workspace = {
-    enable = true
-    name   = "aihpc"
-    capacity = {
-      id = "cc5bfcb0-13fc-47b7-88c0-9f4c07a4af33"
-    }
-  }
-}
-
 ###################################################################
 # Microsoft Purview (https://learn.microsoft.com/purview/purview) #
 ###################################################################

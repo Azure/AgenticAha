@@ -194,9 +194,10 @@ resource azurerm_monitor_diagnostic_setting vdi_monitor_linux {
   for_each = {
     for virtualMachine in local.virtualMachines : virtualMachine.name => virtualMachine if lower(virtualMachine.osDisk.type) == "linux" && virtualMachine.monitor.enable
   }
-  name                       = each.value.name
-  target_resource_id         = "${azurerm_resource_group.vdi.id}/providers/Microsoft.Compute/virtualMachines/${each.value.name}"
-  log_analytics_workspace_id = data.azurerm_log_analytics_workspace.main.id
+  name                           = each.value.name
+  target_resource_id             = "${azurerm_resource_group.vdi.id}/providers/Microsoft.Compute/virtualMachines/${each.value.name}"
+  log_analytics_workspace_id     = data.azurerm_log_analytics_workspace.main.id
+  log_analytics_destination_type = "Dedicated"
   enabled_metric {
     category = each.value.monitor.metric.category
   }
@@ -306,9 +307,10 @@ resource azurerm_monitor_diagnostic_setting vdi_monitor_windows {
   for_each = {
     for virtualMachine in local.virtualMachines : virtualMachine.name => virtualMachine if lower(virtualMachine.osDisk.type) == "windows" && virtualMachine.monitor.enable
   }
-  name                       = each.value.name
-  target_resource_id         = "${azurerm_resource_group.vdi.id}/providers/Microsoft.Compute/virtualMachines/${each.value.name}"
-  log_analytics_workspace_id = data.azurerm_log_analytics_workspace.main.id
+  name                           = each.value.name
+  target_resource_id             = "${azurerm_resource_group.vdi.id}/providers/Microsoft.Compute/virtualMachines/${each.value.name}"
+  log_analytics_workspace_id     = data.azurerm_log_analytics_workspace.main.id
+  log_analytics_destination_type = "Dedicated"
   enabled_metric {
     category = each.value.monitor.metric.category
   }

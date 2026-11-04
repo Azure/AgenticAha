@@ -12,28 +12,6 @@ resource azurerm_network_security_group main {
   name                = each.value.key
   resource_group_name = each.value.resourceGroup.name
   location            = each.value.location
-  security_rule {
-    name                       = "AllowOutARM"
-    priority                   = 3100
-    direction                  = "Outbound"
-    access                     = "Allow"
-    protocol                   = "*"
-    source_address_prefix      = "*"
-    source_port_range          = "*"
-    destination_address_prefix = "AzureResourceManager"
-    destination_port_range     = "*"
-  }
-  security_rule {
-    name                       = "AllowOutStorage"
-    priority                   = 3000
-    direction                  = "Outbound"
-    access                     = "Allow"
-    protocol                   = "*"
-    source_address_prefix      = "*"
-    source_port_range          = "*"
-    destination_address_prefix = "Storage"
-    destination_port_range     = "*"
-  }
   dynamic security_rule {
     for_each = each.value.name == "DMZ" ? [1] : []
     content {

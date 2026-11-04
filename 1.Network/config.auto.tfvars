@@ -30,6 +30,9 @@ hubVirtualNetworks = [
           "Microsoft.Storage"
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "VDI"
@@ -39,6 +42,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AD"
@@ -48,6 +54,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "DNSIn"
@@ -61,6 +70,9 @@ hubVirtualNetworks = [
           actions = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
+        }
+        privateLinkService = {
+          enable = false
         }
       },
       {
@@ -76,6 +88,9 @@ hubVirtualNetworks = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
         }
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "Storage"
@@ -86,6 +101,9 @@ hubVirtualNetworks = [
           "Microsoft.Storage"
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "StorageANF"
@@ -101,6 +119,9 @@ hubVirtualNetworks = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
         }
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "Data"
@@ -110,6 +131,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "DataMySQL"
@@ -124,6 +148,9 @@ hubVirtualNetworks = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
         }
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "Cache"
@@ -133,6 +160,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AKSCluster"
@@ -143,6 +173,9 @@ hubVirtualNetworks = [
           "Microsoft.Storage"
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AKSSystem"
@@ -153,6 +186,9 @@ hubVirtualNetworks = [
           "Microsoft.Storage"
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = true
+        }
       },
       {
         name = "AKSAPI"
@@ -168,6 +204,9 @@ hubVirtualNetworks = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
         }
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AppGateway"
@@ -181,6 +220,9 @@ hubVirtualNetworks = [
           actions = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
+        }
+        privateLinkService = {
+          enable = false
         }
       },
       {
@@ -197,40 +239,14 @@ hubVirtualNetworks = [
             "Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action"
           ]
         }
-      },
-      {
-        name = "AISearch"
-        addressSpace = [
-          "10.0.201.0/24"
-        ]
-        serviceEndpoints = [
-        ]
-        serviceDelegation = {
-          service = "Microsoft.App/environments"
-          actions = [
-            "Microsoft.Network/virtualNetworks/subnets/join/action"
-          ]
-        }
-      },
-      {
-        name = "AIAgent"
-        addressSpace = [
-          "10.0.202.0/24"
-        ]
-        serviceEndpoints = [
-          "Microsoft.Storage"
-        ]
-        serviceDelegation = {
-          service = "Microsoft.App/environments"
-          actions = [
-            "Microsoft.Network/virtualNetworks/subnets/join/action"
-          ]
+        privateLinkService = {
+          enable = false
         }
       },
       {
         name = "AIWorkspace"
         addressSpace = [
-          "10.0.203.0/24"
+          "10.0.201.0/24"
         ]
         serviceEndpoints = [
           "Microsoft.Storage"
@@ -241,15 +257,56 @@ hubVirtualNetworks = [
             "Microsoft.Network/virtualNetworks/subnets/join/action"
           ]
         }
+        privateLinkService = {
+          enable = false
+        }
       },
       {
-        name = "AIDiscovery"
+        name = "AIEndpoint"
         addressSpace = [
-          "10.0.204.0/24"
+          "10.0.202.0/24"
         ]
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
+      },
+      {
+        name = "AIAgent"
+        addressSpace = [
+          "10.0.203.0/24"
+        ]
+        serviceEndpoints = [
+        ]
+        serviceDelegation = {
+          service = "Microsoft.App/environments"
+          actions = [
+            "Microsoft.Network/virtualNetworks/subnets/join/action"
+          ]
+        }
+        privateLinkService = {
+          enable = false
+        }
+      },
+      {
+        name = "AISearch"
+        addressSpace = [
+          "10.0.204.0/24"
+        ]
+        serviceEndpoints = [
+          "Microsoft.Storage"
+        ]
+        serviceDelegation = {
+          service = "Microsoft.App/environments"
+          actions = [
+            "Microsoft.Network/virtualNetworks/subnets/join/action"
+          ]
+        }
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "CycleCloud"
@@ -259,6 +316,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "DMZ"
@@ -268,6 +328,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "GatewaySubnet"
@@ -277,6 +340,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AzureBastionSubnet"
@@ -286,6 +352,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AzureFirewallSubnet"
@@ -295,6 +364,9 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       },
       {
         name = "AzureFirewallManagementSubnet"
@@ -304,8 +376,23 @@ hubVirtualNetworks = [
         serviceEndpoints = [
         ]
         serviceDelegation = null
+        privateLinkService = {
+          enable = false
+        }
       }
     ]
+    routeTable = {
+      enable = true
+      routes = [
+        {
+          enable         = true
+          name           = "Internet"
+          addressPrefix  = "0.0.0.0/0"
+          nextHopType    = "VirtualAppliance"
+          nextHopAddress = ""
+        }
+      ]
+    }
   }
 ]
 
@@ -379,8 +466,8 @@ spokeVirtualNetworks = [
   {
     enable    = true
     hubName   = "US"
-    groupName = "USCentral"
-    location  = "CentralUS"
+    groupName = "USEast"
+    location  = "EastUS"
     addressSpace = [
       {
         search  = "10.0"
@@ -413,7 +500,7 @@ spokeVirtualNetworks = [
     enable    = true
     hubName   = "US"
     groupName = "USEast"
-    location  = "EastUS"
+    location  = "EastUS2"
     addressSpace = [
       {
         search  = "10.0"
@@ -445,8 +532,8 @@ spokeVirtualNetworks = [
   {
     enable    = true
     hubName   = "US"
-    groupName = "USEast"
-    location  = "EastUS2"
+    groupName = "USCentral"
+    location  = "CentralUS"
     addressSpace = [
       {
         search  = "10.0"
@@ -455,39 +542,6 @@ spokeVirtualNetworks = [
       {
         search  = "172.16"
         replace = "172.21"
-      }
-    ]
-    extendedZone = {
-      enable   = false
-      name     = ""
-      location = ""
-    }
-    routeTable = {
-      enable = true
-      routes = [
-        {
-          enable         = true
-          name           = "Internet"
-          addressPrefix  = "0.0.0.0/0"
-          nextHopType    = "VirtualAppliance"
-          nextHopAddress = ""
-        }
-      ]
-    }
-  },
-  {
-    enable    = true
-    hubName   = "US"
-    groupName = "USCentral"
-    location  = "UKSouth"
-    addressSpace = [
-      {
-        search  = "10.0"
-        replace = "10.6"
-      },
-      {
-        search  = "172.16"
-        replace = "172.22"
       }
     ]
     extendedZone = {
@@ -664,6 +718,12 @@ firewall = {
   enable = true
   name   = "aihpc"
   tier   = "Standard"
+  insights = {
+    enable = true
+    dataRetention = {
+      days = 90
+    }
+  }
   virtualWAN = {
     enable = false
   }
@@ -684,11 +744,6 @@ bastion = {
   enableTunneling     = true
   enableShareableLink = false
   enableSessionRecord = false
-  virtualNetwork = {
-    enable            = false
-    name              = "HPC"
-    resourceGroupName = "HPC.Network.CentralUS"
-  }
 }
 
 ##########################################################################################################################
@@ -714,38 +769,7 @@ networkPeering = {
   allowRemoteNetworkAccess    = true
   allowRemoteForwardedTraffic = true
   allowGatewayTransit         = true
-}
-
-###################################################################################################################
-# Network Security Perimeter (https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts) #
-###################################################################################################################
-
-networkSecurityPerimeter = {
-  name        = "aihpc"
-  profileName = "default"
-  keyVault = {
-    enable     = true
-    accessMode = "Enforced"
-  }
-  storageAccount = {
-    enable     = true
-    accessMode = "Enforced"
-  }
-  logAnalytics = {
-    enable     = true
-    accessMode = "Enforced"
-  }
-  appInsights = {
-    enable     = false
-    accessMode = "Enforced"
-  }
-  diagnosticSetting = {
-    enable = false
-    name   = "Network Security Perimeter"
-    log = {
-      category = "AllLogs"
-    }
-  }
+  useRemoteGateway            = false
 }
 
 #########################

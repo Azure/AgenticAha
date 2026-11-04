@@ -153,11 +153,10 @@ resource azurerm_private_dns_zone mysql {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link mysql {
-  count                 = var.mySQL.enable ? 1 : 0
-  name                  = "mysql"
-  resource_group_name   = azurerm_private_dns_zone.mysql[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.mysql[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.mySQL.enable ? 1 : 0
+  name                = "mysql"
+  private_dns_zone_id = azurerm_private_dns_zone.mysql[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 #################################################################################

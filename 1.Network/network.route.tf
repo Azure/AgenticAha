@@ -7,7 +7,7 @@
 
 locals {
   userDefinedRouteTables = [
-    for virtualNetwork in local.spokeVirtualNetworks : merge(virtualNetwork.routeTable, {
+    for virtualNetwork in local.virtualNetworks : merge(virtualNetwork.routeTable, {
       key            = virtualNetwork.key
       virtualNetwork = virtualNetwork
     }) if virtualNetwork.routeTable.enable
@@ -17,7 +17,7 @@ locals {
       for subnet in routeTable.virtualNetwork.subnets : merge(subnet, {
         key            = "${routeTable.virtualNetwork.key}-${subnet.name}"
         virtualNetwork = routeTable.virtualNetwork
-      }) if !contains(["GatewaySubnet","AzureBastionSubnet","AzureFirewallSubnet","AzureFirewallManagementSubnet"], subnet.name) && !startswith(subnet.name, "AKS")
+      }) if !contains(["GatewaySubnet","AzureBastionSubnet","AzureFirewallSubnet","AzureFirewallManagementSubnet"], subnet.name)
     ]
   ])
 }

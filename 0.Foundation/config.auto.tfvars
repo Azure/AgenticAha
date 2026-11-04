@@ -72,10 +72,21 @@ monitor = {
   }
   grafanaDashboard = {
     tier    = "Standard"
-    version = 12
+    version = 13
   }
   dataRetention = {
     days = 90
+  }
+}
+
+###################################################################################################################
+# Network Security Perimeter (https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts) #
+###################################################################################################################
+
+networkSecurityPerimeter = {
+  name = "aihpc"
+  profile = {
+    name = "default"
   }
 }
 

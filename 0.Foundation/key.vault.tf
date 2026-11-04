@@ -61,13 +61,7 @@ resource azurerm_key_vault main {
   purge_protection_enabled        = var.keyVault.enablePurgeProtection
   soft_delete_retention_days      = var.keyVault.softDeleteRetentionDays
   rbac_authorization_enabled      = true
-  network_acls {
-    default_action = "Deny"
-    bypass         = "AzureServices"
-    ip_rules = [
-      "${jsondecode(data.http.client_address.response_body).ip}/32"
-    ]
-  }
+  public_network_access_enabled   = false
 }
 
 resource azurerm_key_vault_secret main {
@@ -78,6 +72,9 @@ resource azurerm_key_vault_secret main {
   value           = each.value.value
   key_vault_id    = azurerm_key_vault.main.id
   expiration_date = var.keyVault.utcExpirationDateTime
+  depends_on = [
+    azurerm_network_security_perimeter_association.key_vault
+  ]
 }
 
 resource tls_private_key ssh {
@@ -90,6 +87,9 @@ resource azurerm_key_vault_secret ssh_key_private {
   value           = tls_private_key.ssh.private_key_pem
   key_vault_id    = azurerm_key_vault.main.id
   expiration_date = var.keyVault.utcExpirationDateTime
+  depends_on = [
+    azurerm_network_security_perimeter_association.key_vault
+  ]
 }
 
 resource azurerm_key_vault_secret ssh_key_public {
@@ -97,4 +97,7 @@ resource azurerm_key_vault_secret ssh_key_public {
   value           = trimspace(data.tls_public_key.ssh.public_key_openssh)
   key_vault_id    = azurerm_key_vault.main.id
   expiration_date = var.keyVault.utcExpirationDateTime
+  depends_on = [
+    azurerm_network_security_perimeter_association.key_vault
+  ]
 }

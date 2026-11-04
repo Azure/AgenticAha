@@ -155,19 +155,17 @@ resource azurerm_private_dns_zone virtual_desktop {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link virtual_desktop_global {
-  count                 = var.virtualDesktop.enable ? 1 : 0
-  name                  = "avd-global"
-  resource_group_name   = azurerm_private_dns_zone.virtual_desktop_global[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.virtual_desktop_global[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.virtualDesktop.enable ? 1 : 0
+  name                = "avd-global"
+  private_dns_zone_id = azurerm_private_dns_zone.virtual_desktop_global[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_dns_zone_virtual_network_link virtual_desktop {
-  count                 = var.virtualDesktop.enable ? 1 : 0
-  name                  = "avd"
-  resource_group_name   = azurerm_private_dns_zone.virtual_desktop[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.virtual_desktop[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.virtualDesktop.enable ? 1 : 0
+  name                = "avd"
+  private_dns_zone_id = azurerm_private_dns_zone.virtual_desktop[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint virtual_desktop_workspace_global {

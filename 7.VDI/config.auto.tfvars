@@ -357,7 +357,7 @@ virtualMachines = [
 ################################################################################
 
 virtualDesktop = {
-  enable = true
+  enable = false
   workspace = {
     name        = "aihpc"
     displayName = "AI HPC Workspace"
@@ -466,7 +466,7 @@ leostream = {
 ##############################################################################
 
 updateManager = {
-  enable = true
+  enable = false
   name   = "aihpc"
   guestPatch = {
     window = {

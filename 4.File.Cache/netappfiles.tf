@@ -33,7 +33,7 @@ variable netAppFiles {
 }
 
 locals {
-  cacheVersion = "api-version=2026-06-15-preview"
+  cacheVersion = "api-version=2026-08-15-preview"
   cacheVolumes = [
     for cacheVolume in var.netAppFiles.cacheVolumes : merge(cacheVolume, {
       requestUrl = "https://management.azure.com/subscriptions/${data.azurerm_subscription.current.subscription_id}/resourceGroups/${var.netAppFiles.resourceGroupName}/providers/Microsoft.NetApp/netAppAccounts/${var.netAppFiles.accountName}/capacityPools/${var.netAppFiles.capacityPoolName}/caches/${cacheVolume.name}?${local.cacheVersion}"

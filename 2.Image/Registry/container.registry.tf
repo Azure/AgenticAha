@@ -21,9 +21,6 @@ variable containerRegistry {
     exportPolicy = object({
       enable = bool
     })
-    trustPolicy = object({
-      enable = bool
-    })
     anonymousPull = object({
       enable = bool
     })
@@ -36,10 +33,10 @@ variable containerRegistry {
     })
     replicationRegions = list(object({
       name = string
-      regionEndpoint = object({
+      zoneRedundancy = object({
         enable = bool
       })
-      zoneRedundancy = object({
+      globalEndpoint = object({
         enable = bool
       })
     }))
@@ -95,10 +92,10 @@ resource azurerm_container_registry main {
   zone_redundancy_enabled       = var.containerRegistry.zoneRedundancy.enable
   quarantine_policy_enabled     = var.containerRegistry.quarantinePolicy.enable
   retention_policy_in_days      = var.containerRegistry.retentionPolicy.enable ? var.containerRegistry.retentionPolicy.days : null
-  trust_policy_enabled          = var.containerRegistry.trustPolicy.enable
   export_policy_enabled         = var.containerRegistry.exportPolicy.enable
-  public_network_access_enabled = var.containerRegistry.exportPolicy.enable
   anonymous_pull_enabled        = var.containerRegistry.anonymousPull.enable
+  role_assignment_mode          = "AbacRepositoryPermissions"
+  public_network_access_enabled = false
   identity {
     type = "UserAssigned"
     identity_ids = [
@@ -125,9 +122,9 @@ resource azurerm_container_registry main {
   dynamic georeplications {
     for_each = var.containerRegistry.replicationRegions
     content {
-      location                  = georeplications.value.name
-      regional_endpoint_enabled = georeplications.value.regionEndpoint.enable
-      zone_redundancy_enabled   = georeplications.value.zoneRedundancy.enable
+      location                        = georeplications.value.name
+      zone_redundancy_enabled         = georeplications.value.zoneRedundancy.enable
+      global_endpoint_routing_enabled = georeplications.value.globalEndpoint.enable
     }
   }
 }
@@ -143,11 +140,10 @@ resource azurerm_private_dns_zone container_registry {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link container_registry {
-  count                 = var.containerRegistry.tier == "Premium" ? 1 : 0
-  name                  = "container-registry"
-  resource_group_name   = azurerm_private_dns_zone.container_registry[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.container_registry[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.containerRegistry.tier == "Premium" ? 1 : 0
+  name                = "container-registry"
+  private_dns_zone_id = azurerm_private_dns_zone.container_registry[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint container_registry {

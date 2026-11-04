@@ -49,11 +49,10 @@ resource azurerm_private_dns_zone_virtual_network_link main {
   for_each = {
     for virtualNetwork in local.virtualNetworks : virtualNetwork.key => virtualNetwork
   }
-  name                  = each.value.key
-  resource_group_name   = azurerm_private_dns_zone.main.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.main.name
-  virtual_network_id    = each.value.id
-  registration_enabled  = var.privateDNS.zone.autoRegistration.enable
+  name                 = each.value.key
+  private_dns_zone_id  = azurerm_private_dns_zone.main.id
+  virtual_network_id   = each.value.id
+  registration_enabled = var.privateDNS.zone.autoRegistration.enable
   depends_on = [
     azurerm_virtual_network.main
   ]

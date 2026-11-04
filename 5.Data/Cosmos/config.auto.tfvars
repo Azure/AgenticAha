@@ -333,5 +333,5 @@ keyVault = { # https://learn.microsoft.com/azure/key-vault/general/overview
 virtualNetwork = { # https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview
   name              = "HPC"
   subnetName        = "Data"
-  resourceGroupName = "HPC.Network.CentralUS"
+  resourceGroupName = "HPC.Network.SouthCentralUS"
 }

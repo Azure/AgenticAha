@@ -180,11 +180,10 @@ resource azurerm_private_dns_zone mongo_db {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link mongo_db {
-  count                 = var.mongoDB.enable ? 1 : 0
-  name                  = "mongo"
-  resource_group_name   = azurerm_private_dns_zone.mongo_db[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.mongo_db[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.mongoDB.enable ? 1 : 0
+  name                = "mongo"
+  private_dns_zone_id = azurerm_private_dns_zone.mongo_db[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint mongo_db {
@@ -233,11 +232,10 @@ resource azurerm_private_dns_zone mongo_cluster {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link mongo_cluster {
-  count                 = var.mongoDBvCore.enable ? 1 : 0
-  name                  = "cluster"
-  resource_group_name   = azurerm_private_dns_zone.mongo_cluster[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.mongo_cluster[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.mongoDBvCore.enable ? 1 : 0
+  name                = "cluster"
+  private_dns_zone_id = azurerm_private_dns_zone.mongo_cluster[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint mongo_cluster {

@@ -2,15 +2,15 @@
 # Licensed under the MIT License.
 
 terraform {
-  required_version = ">=1.14.0"
+  required_version = ">=1.17.0"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.79.0"
+      version = "~>5.11.0"
     }
     azuread = {
       source  = "hashicorp/azuread"
-      version = "~>3.9.0"
+      version = "~>3.10.0"
     }
     time = {
       source  = "hashicorp/time"
@@ -150,10 +150,6 @@ data azurerm_key_vault_secret admin_password {
   key_vault_id = data.azurerm_key_vault.main.id
 }
 
-data azurerm_resource_group dns {
-  name = var.virtualNetwork.privateDNS.resourceGroupName
-}
-
 data azurerm_network_security_perimeter main {
   name                = var.networkSecurityPerimeter.name
   resource_group_name = var.networkSecurityPerimeter.resourceGroupName
@@ -173,6 +169,15 @@ data azurerm_subnet storage {
   name                 = var.virtualNetwork.subnetName
   resource_group_name  = data.azurerm_virtual_network.main.resource_group_name
   virtual_network_name = data.azurerm_virtual_network.main.name
+}
+
+data azurerm_private_dns_zone main {
+  name                = var.virtualNetwork.privateDNS.zoneName
+  resource_group_name = var.virtualNetwork.privateDNS.resourceGroupName
+}
+
+data azurerm_resource_group dns {
+  name = var.virtualNetwork.privateDNS.resourceGroupName
 }
 
 data azurerm_network_interface active_directory {
@@ -227,19 +232,17 @@ resource azurerm_resource_group lustre_files {
 resource azurerm_private_dns_a_record netapp_files {
   count               = var.netAppFiles.enable ? 1 : 0
   name                = "${lower(var.dnsRecord.name)}-netappfiles"
-  resource_group_name = var.virtualNetwork.privateDNS.resourceGroupName
-  zone_name           = var.virtualNetwork.privateDNS.zoneName
+  private_dns_zone_id = data.azurerm_private_dns_zone.main.id
   ttl                 = var.dnsRecord.ttlSeconds
   records = distinct([
-    for volume in azurerm_netapp_volume.main : volume.mount_ip_addresses[0] if volume.location == azurerm_resource_group.netapp_files[0].location
+    for volume in azurerm_netapp_volume.main : volume.mount_target[0].ip_address if volume.location == azurerm_resource_group.netapp_files[0].location
   ])
 }
 
 resource azurerm_private_dns_a_record netapp_files_replication {
   count               = var.netAppFiles.enable && length(local.anfVolumesReplication) > 0 ? 1 : 0
   name                = "${lower(var.dnsRecord.name)}-netappfiles-replication"
-  resource_group_name = var.virtualNetwork.privateDNS.resourceGroupName
-  zone_name           = var.virtualNetwork.privateDNS.zoneName
+  private_dns_zone_id = data.azurerm_private_dns_zone.main.id
   ttl                 = var.dnsRecord.ttlSeconds
   records = distinct([
     for volume in azurerm_netapp_volume.main : volume.mount_ip_addresses[0] if volume.location != azurerm_resource_group.netapp_files[0].location
@@ -249,8 +252,7 @@ resource azurerm_private_dns_a_record netapp_files_replication {
 resource azurerm_private_dns_a_record lustre_files {
   count               = var.lustreFiles.enable ? 1 : 0
   name                = "${lower(var.dnsRecord.name)}-lustrefiles"
-  resource_group_name = var.virtualNetwork.privateDNS.resourceGroupName
-  zone_name           = var.virtualNetwork.privateDNS.zoneName
+  private_dns_zone_id = data.azurerm_private_dns_zone.main.id
   ttl                 = var.dnsRecord.ttlSeconds
   records = [
     azurerm_managed_lustre_file_system.main[0].mgs_address

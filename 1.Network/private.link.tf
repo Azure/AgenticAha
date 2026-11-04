@@ -31,39 +31,35 @@ resource azurerm_private_dns_zone grafana {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link storage_blob {
-  name                  = "storage-blob"
-  resource_group_name   = azurerm_private_dns_zone.storage_blob.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.storage_blob.name
-  virtual_network_id    = local.virtualNetwork.id
+  name                = "storage-blob"
+  private_dns_zone_id = azurerm_private_dns_zone.storage_blob.id
+  virtual_network_id  = local.virtualNetwork.id
   depends_on = [
     azurerm_virtual_network.main
   ]
 }
 
 resource azurerm_private_dns_zone_virtual_network_link storage_file {
-  name                  = "storage-file"
-  resource_group_name   = azurerm_private_dns_zone.storage_file.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.storage_file.name
-  virtual_network_id    = local.virtualNetwork.id
+  name                = "storage-file"
+  private_dns_zone_id = azurerm_private_dns_zone.storage_file.id
+  virtual_network_id  = local.virtualNetwork.id
   depends_on = [
     azurerm_virtual_network.main
   ]
 }
 
 resource azurerm_private_dns_zone_virtual_network_link key_vault {
-  name                  = "key-vault"
-  resource_group_name   = azurerm_private_dns_zone.key_vault.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.key_vault.name
-  virtual_network_id    = local.virtualNetwork.id
+  name                = "key-vault"
+  private_dns_zone_id = azurerm_private_dns_zone.key_vault.id
+  virtual_network_id  = local.virtualNetwork.id
   depends_on = [
     azurerm_virtual_network.main
   ]
 }
 
 resource azurerm_private_dns_zone_virtual_network_link monitor_workspace {
-  name                  = "prometheus"
-  resource_group_name   = azurerm_private_dns_zone.monitor_workspace.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.monitor_workspace.name
+  name                = "prometheus"
+  private_dns_zone_id = azurerm_private_dns_zone.monitor_workspace.id
   virtual_network_id    = local.virtualNetwork.id
   depends_on = [
     azurerm_virtual_network.main
@@ -71,10 +67,9 @@ resource azurerm_private_dns_zone_virtual_network_link monitor_workspace {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link grafana {
-  name                  = "grafana"
-  resource_group_name   = azurerm_private_dns_zone.grafana.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.grafana.name
-  virtual_network_id    = local.virtualNetwork.id
+  name                = "grafana"
+  private_dns_zone_id = azurerm_private_dns_zone.grafana.id
+  virtual_network_id  = local.virtualNetwork.id
   depends_on = [
     azurerm_virtual_network.main
   ]

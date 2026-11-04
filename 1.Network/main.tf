@@ -2,15 +2,11 @@
 # Licensed under the MIT License.
 
 terraform {
-  required_version = ">=1.14.0"
+  required_version = ">=1.17.0"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.79.0"
-    }
-    http = {
-      source  = "hashicorp/http"
-      version = "~>3.6.0"
+      version = "~>5.11.0"
     }
   }
   backend azurerm {
@@ -70,10 +66,6 @@ variable monitor {
       resourceGroupName = string
     })
   })
-}
-
-data http client_address {
-  url = "https://api.ipify.org?format=json"
 }
 
 data azurerm_subscription current {}

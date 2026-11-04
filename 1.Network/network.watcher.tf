@@ -10,4 +10,7 @@ resource azurerm_network_watcher main {
   name                = "NetworkWatcher"
   location            = each.value
   resource_group_name = "HPC.Network.${each.value}"
+  depends_on = [
+    azurerm_resource_group.network_regions
+  ]
 }

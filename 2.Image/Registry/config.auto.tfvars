@@ -22,9 +22,6 @@ containerRegistry = {
   exportPolicy = {
     enable = false
   }
-  trustPolicy = {
-    enable = false
-  }
   anonymousPull = {
     enable = false
   }
@@ -38,10 +35,10 @@ containerRegistry = {
   replicationRegions = [
     {
       name = "WestUS"
-      regionEndpoint = {
-        enable = true
-      }
       zoneRedundancy = {
+        enable = false
+      }
+      globalEndpoint = {
         enable = false
       }
     }

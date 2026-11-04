@@ -2,11 +2,11 @@
 # Licensed under the MIT License.
 
 terraform {
-  required_version = ">=1.14.0"
+  required_version = ">=1.17.0"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~>4.79.0"
+      version = "~>5.11.0"
     }
     time = {
       source  = "hashicorp/time"
@@ -14,7 +14,7 @@ terraform {
     }
     azapi = {
       source  = "azure/azapi"
-      version = "~>2.10.0"
+      version = "~>2.13.0"
     }
   }
   backend azurerm {

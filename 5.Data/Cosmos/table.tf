@@ -36,11 +36,10 @@ resource azurerm_private_dns_zone table {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link table {
-  count                 = var.table.enable ? 1 : 0
-  name                  = "table"
-  resource_group_name   = azurerm_private_dns_zone.table[0].resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.table[0].name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  count               = var.table.enable ? 1 : 0
+  name                = "table"
+  private_dns_zone_id = azurerm_private_dns_zone.table[0].id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint table {

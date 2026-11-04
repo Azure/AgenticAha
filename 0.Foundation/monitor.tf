@@ -57,13 +57,13 @@ resource azurerm_role_assignment grafana_admin {
 }
 
 resource azurerm_log_analytics_workspace main {
-  name                       = var.monitor.name
-  resource_group_name        = azurerm_resource_group.foundation_monitor.name
-  location                   = azurerm_resource_group.foundation_monitor.location
-  sku                        = var.monitor.workspace.logAnalytics.tier
-  retention_in_days          = var.monitor.dataRetention.days
-  internet_ingestion_enabled = false
-  internet_query_enabled     = false
+  name                           = var.monitor.name
+  resource_group_name            = azurerm_resource_group.foundation_monitor.name
+  location                       = azurerm_resource_group.foundation_monitor.location
+  sku                            = var.monitor.workspace.logAnalytics.tier
+  retention_in_days              = var.monitor.dataRetention.days
+  internet_ingestion_access_type = "SecuredByPerimeter"
+  internet_query_access_type     = "SecuredByPerimeter"
   identity {
     type = "UserAssigned"
     identity_ids = [

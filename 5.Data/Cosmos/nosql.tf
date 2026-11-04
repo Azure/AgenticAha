@@ -315,10 +315,9 @@ resource azurerm_private_dns_zone sql {
 }
 
 resource azurerm_private_dns_zone_virtual_network_link sql {
-  name                  = "sql"
-  resource_group_name   = azurerm_private_dns_zone.sql.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.sql.name
-  virtual_network_id    = data.azurerm_virtual_network.main.id
+  name                = "sql"
+  private_dns_zone_id = azurerm_private_dns_zone.sql.id
+  virtual_network_id  = data.azurerm_virtual_network.main.id
 }
 
 resource azurerm_private_endpoint sql {
